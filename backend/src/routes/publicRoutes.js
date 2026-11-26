@@ -2,10 +2,22 @@ const express = require('express');
 const router = express.Router();
 const { v4: uuidv4 } = require('uuid');
 const { db } = require('../database');
+const { supabase } = require('../config/supabase');
+const supabaseService = require('../services/supabaseService');
 
 // GET /api/public/announcements (Public ticker & banners)
-router.get('/announcements', (req, res) => {
+router.get('/announcements', async (req, res) => {
   try {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('announcements')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (!error && data && data.length > 0) {
+        return res.json({ success: true, announcements: data });
+      }
+    }
     const announcements = db.prepare('SELECT * FROM announcements ORDER BY created_at DESC LIMIT 10').all();
     res.json({ success: true, announcements });
   } catch (error) {
@@ -14,27 +26,68 @@ router.get('/announcements', (req, res) => {
 });
 
 // GET /api/public/live-stats (Public stats banner: total teams, PS count, prize pool)
-router.get('/live-stats', (req, res) => {
+router.get('/live-stats', async (req, res) => {
   try {
+    if (supabase) {
+      const [teamsRes, usersRes, membersRes, psRes, subsRes, settingsRes] = await Promise.all([
+        supabase.from('teams').select('id', { count: 'exact', head: true }),
+        supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
+        supabase.from('team_members').select('id', { count: 'exact', head: true }),
+        supabase.from('problem_statements').select('id', { count: 'exact', head: true }).eq('is_active', 1),
+        supabase.from('submissions').select('id', { count: 'exact', head: true }),
+        supabase.from('hackathon_settings').select('prize_pool').eq('id', 'default').maybeSingle(),
+      ]);
+
+      const hasCoreError = teamsRes.error || usersRes.error || membersRes.error || psRes.error;
+      if (!hasCoreError) {
+        const totalTeams = teamsRes.count ?? 0;
+        const totalStudents = (usersRes.count ?? 0) + (membersRes.count ?? 0);
+        const totalProblemStatements = psRes.count ?? 0;
+        const totalSubmissions = subsRes.count ?? 0;
+        const prizePool = settingsRes.data?.prize_pool ?? (process.env.PRIZE_POOL || '0');
+
+        return res.json({
+          success: true,
+          stats: {
+            totalTeams,
+            totalSubmissions,
+            totalStudents,
+            totalProblemStatements,
+            prizePool: String(prizePool),
+            collegesParticipating: totalTeams > 0 ? '1' : '0'
+          }
+        });
+      }
+
+      // If Supabase is connected but schema tables are not initialized yet, return 0s
+      return res.json({
+        success: true,
+        stats: {
+          totalTeams: 0,
+          totalSubmissions: 0,
+          totalStudents: 0,
+          totalProblemStatements: 0,
+          prizePool: process.env.PRIZE_POOL || '0',
+          collegesParticipating: '0'
+        }
+      });
+    }
+
     const dbTeams = db.prepare('SELECT COUNT(*) as count FROM teams').get()?.count || 0;
     const dbStudents = db.prepare("SELECT COUNT(*) as count FROM users WHERE role = 'student'").get()?.count || 0;
     const dbMembers = db.prepare('SELECT COUNT(*) as count FROM team_members').get()?.count || 0;
-    const dbPS = db.prepare('SELECT COUNT(*) as count FROM problem_statements').get()?.count || 8;
+    const dbPS = db.prepare('SELECT COUNT(*) as count FROM problem_statements WHERE is_active = 1').get()?.count || 0;
     const dbSubmissions = db.prepare('SELECT COUNT(*) as count FROM submissions').get()?.count || 0;
-
-    const totalStudents = (dbStudents + dbMembers) > 0 ? (dbStudents + dbMembers) : 150;
-    const totalTeams = dbTeams > 0 ? dbTeams : 40;
-    const totalProblemStatements = dbPS > 0 ? dbPS : 8;
 
     res.json({
       success: true,
       stats: {
-        totalTeams,
+        totalTeams: dbTeams,
         totalSubmissions: dbSubmissions,
-        totalStudents,
-        totalProblemStatements,
-        prizePool: '50000',
-        collegesParticipating: '1'
+        totalStudents: dbStudents + dbMembers,
+        totalProblemStatements: dbPS,
+        prizePool: process.env.PRIZE_POOL || '0',
+        collegesParticipating: dbTeams > 0 ? '1' : '0'
       }
     });
   } catch (error) {
@@ -150,13 +203,13 @@ router.get('/pages/faq', (req, res) => {
       page: {
         slug: 'faq',
         title: "Got Questions? We've Got Answers.",
-        subtitle: 'Everything you need to know about VyugamAI 2026 participation, team rules, and timelines.',
+        subtitle: 'Everything you need to know about VyugamAI 2027 participation, team rules, and timelines.',
         categories: ['All', 'General', 'Teams & Eligibility', 'Submissions & Rules', 'Grand Finale'],
         faqs: [
           {
             category: 'General',
-            question: 'What is VyugamAI 2026?',
-            answer: 'VyugamAI 2026 is a premier national innovation hackathon organized by the Department of Artificial Intelligence and Data Science at Sri Eshwar College of Engineering, challenging students to build breakthrough AI, software, and hardware solutions.'
+            question: 'What is VyugamAI 2027?',
+            answer: 'VyugamAI 2027 is a premier national innovation hackathon organized by the Department of Artificial Intelligence and Data Science at Sri Eshwar College of Engineering, challenging students to build breakthrough AI, software, and hardware solutions.'
           },
           {
             category: 'Teams & Eligibility',
@@ -235,7 +288,7 @@ router.get('/pages/:slug', (req, res) => {
 });
 
 // POST /api/public/contact (Submit contact helpdesk message)
-router.post('/contact', (req, res) => {
+router.post('/contact', async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
 
@@ -244,10 +297,19 @@ router.post('/contact', (req, res) => {
     }
 
     const id = 'msg-' + uuidv4().slice(0, 8);
+    const resolvedSubject = subject || 'General Query';
     db.prepare(`
       INSERT INTO contact_messages (id, name, email, subject, message)
       VALUES (?, ?, ?, ?, ?)
-    `).run(id, name, email, subject || 'General Query', message);
+    `).run(id, name, email, resolvedSubject, message);
+
+    await supabaseService.syncContactMessage({
+      id,
+      name,
+      email,
+      subject: resolvedSubject,
+      message,
+    });
 
     res.status(201).json({ success: true, message: 'Message sent successfully. Our team will get back to you.' });
   } catch (error) {

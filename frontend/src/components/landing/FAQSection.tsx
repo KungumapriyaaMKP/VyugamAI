@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Minus, HelpCircle } from 'lucide-react';
+import { ScrollReveal } from '../common/ScrollReveal';
 
 interface FAQSectionProps {
   setActiveTab?: (tab: string) => void;
@@ -8,7 +9,7 @@ interface FAQSectionProps {
 export const FAQSection: React.FC<FAQSectionProps> = () => {
   const faqs = [
     {
-      q: 'Who is eligible to participate in Vyugam AI Hackathon 2026?',
+      q: 'Who is eligible to participate in Vyugam AI Hackathon 2027?',
       a: 'All undergraduate and postgraduate students of Sri Eshwar College of Engineering across all engineering, technology, and science departments are eligible to participate.'
     },
     {
@@ -36,12 +37,12 @@ export const FAQSection: React.FC<FAQSectionProps> = () => {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-20 sm:py-24 bg-white border-t border-slate-200 scroll-mt-20">
+    <section id="faq" className="py-20 sm:py-24 bg-gradient-to-b from-white/55 via-purple-50/50 to-purple-100/45 backdrop-blur-[2px] border-t border-purple-300/70 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           
           {/* Left Column: Headline & Action */}
-          <div className="lg:col-span-5 space-y-6">
+          <ScrollReveal direction="up" distance={22} duration={650} className="lg:col-span-5 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-none bg-purple-50 border border-purple-200 text-[#2e1065] text-xs font-bold tracking-wide uppercase">
               <HelpCircle className="w-3.5 h-3.5" />
               <span>HELP & SUPPORT</span>
@@ -54,10 +55,10 @@ export const FAQSection: React.FC<FAQSectionProps> = () => {
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-sm">
               Everything you need to know about joining Vyugam AI Hackathon, our problem statements, and the evaluation process.
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* Right Column: Clean Accordion List */}
-          <div className="lg:col-span-7 divide-y divide-slate-200">
+          <ScrollReveal direction="up" delay={100} distance={24} duration={700} className="lg:col-span-7 divide-y divide-purple-100 bg-white/85 backdrop-blur-sm p-6 sm:p-8 border border-purple-200/80 shadow-xs">
             {faqs.map((faq, idx) => {
               const isOpen = openIdx === idx;
               return (
@@ -91,7 +92,7 @@ export const FAQSection: React.FC<FAQSectionProps> = () => {
                 </div>
               );
             })}
-          </div>
+          </ScrollReveal>
 
         </div>
       </div>

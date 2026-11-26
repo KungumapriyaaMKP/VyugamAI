@@ -189,8 +189,12 @@ export const AdminDashboard: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchAdminData();
-  }, []);
+    if (user?.role === 'admin') {
+      fetchAdminData();
+    } else {
+      setIsLoading(false);
+    }
+  }, [user?.role]);
 
   const handleUpdateTeamStatus = async (teamId: string, newStatus: string) => {
     try {
@@ -316,7 +320,7 @@ export const AdminDashboard: React.FC = () => {
 
   const handleAdminGateLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (adminName.trim().toLowerCase() !== 'vyugamadmin' || adminPass !== 'VyugamAI2026@password123') {
+    if (adminName.trim().toLowerCase() !== 'vyugamadmin' || !adminPass) {
       setAdminLoginErr('Invalid Admin credentials.');
       return;
     }

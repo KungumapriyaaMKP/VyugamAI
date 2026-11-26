@@ -3,11 +3,17 @@ import type { ProblemStatement } from '../../types';
 import { ProblemCard } from './ProblemCard';
 import { ProblemFilter } from './ProblemFilter';
 import { ProblemDetailModal } from './ProblemDetailModal';
+import { ProblemsComingSoon } from './ProblemsComingSoon';
+import { PROBLEMS_RELEASED } from '../../config/hackathon';
 import { apiClient } from '../../api/client';
 import { PencilLoader } from '../ui/loader-1';
 import { FileSearch } from 'lucide-react';
 
-export const ProblemList: React.FC = () => {
+interface ProblemListProps {
+  setActiveTab?: (tab: string) => void;
+}
+
+const PublishedProblemList: React.FC = () => {
   const [problems, setProblems] = useState<ProblemStatement[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [domains, setDomains] = useState<string[]>([]);
@@ -137,4 +143,12 @@ export const ProblemList: React.FC = () => {
 
     </div>
   );
+};
+
+export const ProblemList: React.FC<ProblemListProps> = ({ setActiveTab }) => {
+  if (!PROBLEMS_RELEASED) {
+    return <ProblemsComingSoon onNavigate={setActiveTab} />;
+  }
+
+  return <PublishedProblemList />;
 };

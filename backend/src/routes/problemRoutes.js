@@ -104,7 +104,7 @@ router.get('/:id', (req, res) => {
 });
 
 // POST /api/problems (Create new problem statement from Admin Panel)
-router.post('/', async (req, res) => {
+router.post('/', authenticateToken, authorizeRoles('admin'), async (req, res) => {
   try {
     const { id, title, category, domain_bucket, organization, description, desired_outcome, complexity, dataset_url } = req.body;
 
@@ -144,7 +144,7 @@ router.post('/', async (req, res) => {
 });
 
 // DELETE /api/problems/:id (Remove problem statement from Admin Panel)
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', authenticateToken, authorizeRoles('admin'), async (req, res) => {
   try {
     db.prepare('DELETE FROM problem_statements WHERE id = ?').run(req.params.id);
     psCache.flushAll();

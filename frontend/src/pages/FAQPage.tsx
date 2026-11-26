@@ -28,8 +28,8 @@ export const FAQPage: React.FC<FAQPageProps> = ({ setActiveTab }) => {
   const defaultFaqs = [
     {
       category: 'General',
-      question: 'What is VyugamAI 2026?',
-      answer: 'VyugamAI 2026 is an internal innovation hackathon organized by the Department of Artificial Intelligence and Data Science at Sri Eshwar College of Engineering, challenging our students to build breakthrough AI, software, and hardware solutions.'
+      question: 'What is VyugamAI 2027?',
+      answer: 'VyugamAI 2027 is an internal innovation hackathon organized by the Department of Artificial Intelligence and Data Science at Sri Eshwar College of Engineering, challenging our students to build breakthrough AI, software, and hardware solutions.'
     },
     {
       category: 'Teams & Eligibility',

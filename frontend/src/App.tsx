@@ -14,6 +14,7 @@ import CursorMultifollow from './components/ui/motion-cursor-multifollow';
 import { ScrollReveal } from './components/common/ScrollReveal';
 import { useAuth } from './context/AuthContext';
 import { PencilLoader } from './components/ui/loader-1';
+import { IntroVideoModal } from './components/common/IntroVideoModal';
 import { BookOpen, Layers, HelpCircle, Info, ArrowRight } from 'lucide-react';
 
 // Lazy loaded dynamic modules to keep the initial landing page bundle ultra-light and lightning fast
@@ -23,7 +24,6 @@ const EvaluatorDashboard = React.lazy(() => import('./components/evaluator/Evalu
 const AdminDashboard = React.lazy(() => import('./components/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 const AuthModal = React.lazy(() => import('./components/common/AuthModal').then(m => ({ default: m.AuthModal })));
 const LoginPage = React.lazy(() => import('./components/ui/sign-in-page').then(m => ({ default: m.LoginPage })));
-const IntroVideoModal = React.lazy(() => import('./components/common/IntroVideoModal').then(m => ({ default: m.IntroVideoModal })));
 const ChatBotWidget = React.lazy(() => import('./components/common/ChatBotWidget').then(m => ({ default: m.ChatBotWidget })));
 
 const MainAppContent: React.FC = () => {
@@ -42,12 +42,14 @@ const MainAppContent: React.FC = () => {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '');
-      const validTabs = ['home', 'about', 'problems', 'process', 'timeline', 'faq', 'contact', 'student-portal', 'evaluator-portal', 'admin-portal', 'admin', 'login-page', 'login', 'signup-page', 'signup', 'register'];
+      const validTabs = ['home', 'about', 'sectors', 'problems', 'process', 'timeline', 'faq', 'contact', 'student-portal', 'evaluator-portal', 'admin-portal', 'admin', 'login-page', 'login', 'signup-page', 'signup', 'register'];
       if (validTabs.includes(hash)) {
         const normalizedTab = hash === 'login' ? 'login-page' : (hash === 'signup' || hash === 'register') ? 'signup-page' : hash === 'timeline' ? 'process' : hash === 'admin' ? 'admin-portal' : hash;
         setActiveTab(normalizedTab);
         if (normalizedTab === 'about') {
           setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }), 120);
+        } else if (normalizedTab === 'sectors') {
+          setTimeout(() => document.getElementById('sectors')?.scrollIntoView({ behavior: 'smooth' }), 120);
         } else if (normalizedTab === 'process') {
           setTimeout(() => (document.getElementById('timeline') || document.getElementById('process'))?.scrollIntoView({ behavior: 'smooth' }), 120);
         } else if (normalizedTab === 'faq') {
@@ -68,7 +70,7 @@ const MainAppContent: React.FC = () => {
 
   // Sync activeTab with scroll position when on main page
   useEffect(() => {
-    if (!['home', 'about', 'process', 'faq', 'contact'].includes(activeTab)) return;
+    if (!['home', 'about', 'sectors', 'process', 'faq', 'contact'].includes(activeTab)) return;
 
     const handleScroll = () => {
       const aboutEl = document.getElementById('about');
@@ -105,6 +107,20 @@ const MainAppContent: React.FC = () => {
       } else {
         setTimeout(() => {
           document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      }
+      return;
+    }
+
+    if (tab === 'sectors') {
+      setActiveTab('sectors');
+      window.location.hash = '#sectors';
+      const el = document.getElementById('sectors');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        setTimeout(() => {
+          document.getElementById('sectors')?.scrollIntoView({ behavior: 'smooth' });
         }, 120);
       }
       return;
@@ -186,7 +202,7 @@ const MainAppContent: React.FC = () => {
 
   if (isAuthLoading) {
     return (
-      <div className="min-h-screen w-screen bg-[#fbf9fe] flex flex-col items-center justify-center p-6 select-none">
+      <div className="min-h-screen w-full bg-[#fbf9fe] flex flex-col items-center justify-center p-6 select-none">
         <PencilLoader size={180} text="Entering Vyugam Arena..." />
       </div>
     );
@@ -207,12 +223,17 @@ const MainAppContent: React.FC = () => {
     switch (activeTab) {
       case 'home':
       case 'about':
+      case 'sectors':
       case 'process':
       case 'faq':
       case 'contact':
         return (
           <>
-            <HeroSection setActiveTab={handleTabChange} onOpenAuthModal={handleOpenAuthModal} />
+            <HeroSection
+              setActiveTab={handleTabChange}
+              onOpenAuthModal={handleOpenAuthModal}
+              launchReady={!showIntroVideo}
+            />
 
 
             <AboutSection />
@@ -221,11 +242,11 @@ const MainAppContent: React.FC = () => {
             <ProcessFlowSection />
             
             {/* Quick Explore Dedicated Pages Directory on Home */}
-            <section className="py-16 bg-white border-t border-slate-200">
+            <section className="py-16 bg-gradient-to-b from-purple-50/50 via-white/55 to-purple-100/45 backdrop-blur-[2px] border-t border-purple-300/70">
               <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 space-y-10">
                 <ScrollReveal direction="up" distance={20} duration={700} className="text-center max-w-2xl mx-auto space-y-3">
                   <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-serif">
-                    Explore <span className="text-[#2e1065]">VyugamAI 2026</span>
+                    Explore <span className="text-[#2e1065]">VyugamAI 2027</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500">
                     Browse dedicated event sections, guidelines, problem statements, and official helpdesk.
@@ -272,10 +293,10 @@ const MainAppContent: React.FC = () => {
                     >
                       <div
                         onClick={() => handleTabChange(card.id)}
-                        className="p-6 rounded-none bg-slate-50 border border-slate-200 hover:border-purple-300 hover:shadow-lg transition-all duration-300 flex flex-col justify-between space-y-4 group cursor-pointer h-full"
+                        className="p-6 rounded-none bg-white/90 backdrop-blur-sm border border-purple-200 hover:border-[#6D15C2] hover:bg-purple-50/70 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 flex flex-col justify-between space-y-4 group cursor-pointer h-full"
                       >
                         <div className="space-y-3">
-                          <div className="w-12 h-12 rounded-none bg-white border border-slate-200 text-[#2e1065] flex items-center justify-center group-hover:bg-[#2e1065] group-hover:text-white transition-all shadow-xs">
+                          <div className="w-12 h-12 rounded-none bg-purple-50 border border-purple-200 text-[#2e1065] flex items-center justify-center group-hover:bg-[#2e1065] group-hover:text-white transition-all shadow-xs">
                             <card.icon className="w-6 h-6" />
                           </div>
                           <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#2e1065] transition-colors">
@@ -286,7 +307,7 @@ const MainAppContent: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 text-xs font-bold text-[#2e1065] pt-2 border-t border-slate-200">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[#2e1065] pt-2 border-t border-purple-100">
                           <span>{card.btn}</span>
                           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                         </div>
@@ -306,7 +327,7 @@ const MainAppContent: React.FC = () => {
         );
 
       case 'problems':
-        return <ProblemList />;
+        return <ProblemList setActiveTab={handleTabChange} />;
 
       case 'student-portal':
         return <StudentDashboard />;
@@ -323,24 +344,29 @@ const MainAppContent: React.FC = () => {
             setActiveTab={handleTabChange}
             onOpenAuthModal={handleOpenAuthModal}
             onWatchIntro={() => setShowIntroVideo(true)}
+            launchReady={!showIntroVideo}
           />
         );
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900 font-sans selection:bg-[#2e1065] selection:text-white">
-      {/* Startup Intro Video Experience (Lazy-loaded, only buffered when active) */}
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-white via-[#faf5ff] to-[#e9d5ff] text-slate-900 font-sans selection:bg-[#2e1065] selection:text-white relative">
+      {/* Static Purple + White Atmospheric Background */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_80%_60%_at_15%_15%,rgba(168,85,247,0.16),transparent_65%),radial-gradient(ellipse_75%_60%_at_85%_85%,rgba(109,21,194,0.14),transparent_65%)]"
+      />
+
+      {/* Startup Intro Video Experience (Loaded eagerly for instant startup) */}
       {showIntroVideo && (
-        <React.Suspense fallback={null}>
-          <IntroVideoModal
-            isOpen={showIntroVideo}
-            onClose={() => {
-              setShowIntroVideo(false);
-              sessionStorage.setItem('vyugam_intro_shown', 'true');
-            }}
-          />
-        </React.Suspense>
+        <IntroVideoModal
+          isOpen={showIntroVideo}
+          onClose={() => {
+            setShowIntroVideo(false);
+            sessionStorage.setItem('vyugam_intro_shown', 'true');
+          }}
+        />
       )}
 
       <CursorMultifollow global />
@@ -353,7 +379,7 @@ const MainAppContent: React.FC = () => {
         onOpenAuthModal={handleOpenAuthModal}
       />
 
-      <main className="flex-grow">
+      <main className="flex-grow relative z-10">
         <React.Suspense
           fallback={
             <div className="min-h-[60vh] flex items-center justify-center py-20">

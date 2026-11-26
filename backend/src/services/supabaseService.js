@@ -1,4 +1,6 @@
+const crypto = require('crypto');
 const { supabase } = require('../config/supabase');
+const { hashPassword, isHashedPassword } = require('../utils/passwordHash');
 
 class SupabaseService {
   // Fetch user by email from Supabase
@@ -31,11 +33,16 @@ class SupabaseService {
       const canonicalId = existing?.id || user.id || 'user-' + Math.random().toString(36).substring(2, 10);
       const validRole = ['student', 'evaluator', 'admin'].includes(user.role) ? user.role : 'student';
 
+      const safePassword =
+        user.password && isHashedPassword(user.password)
+          ? user.password
+          : hashPassword(user.password && user.password !== 'hashed_password' ? user.password : crypto.randomUUID());
+
       const payload = {
         id: canonicalId,
         name: user.name || 'SECE Student',
         email: normalizedEmail,
-        password: user.password || 'hashed_password',
+        password: safePassword,
         role: validRole,
         college: user.college || 'Sri Eshwar College of Engineering',
         department: user.department || 'Department of AI & DS',
@@ -233,11 +240,17 @@ class SupabaseService {
       const validStatuses = ['submitted', 'under_review', 'shortlisted', 'rejected', 'winner'];
       const safeStatus = validStatuses.includes(sub.status) ? sub.status : 'submitted';
 
+      let safePsId = sub.problem_statement_id || null;
+      if (safePsId) {
+        const { data: psRow } = await supabase.from('problem_statements').select('id').eq('id', safePsId).maybeSingle();
+        if (!psRow) safePsId = null;
+      }
+
       const { error } = await supabase.from('submissions').upsert(
         {
           id: canonicalSubId,
           team_id: sub.team_id,
-          problem_statement_id: sub.problem_statement_id || 'VYUGAM-001',
+          problem_statement_id: safePsId,
           idea_title: sub.idea_title,
           executive_summary: sub.executive_summary,
           proposed_solution: sub.proposed_solution,

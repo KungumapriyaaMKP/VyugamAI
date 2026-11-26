@@ -1,5 +1,16 @@
 import React from 'react';
-import { ArrowRight, Cpu, ShieldCheck, HeartPulse, Atom, Eye, Coins, Bot, Leaf, Wand2, Network } from 'lucide-react';
+import {
+  ArrowRight,
+  Factory,
+  HeartPulse,
+  Sprout,
+  Car,
+  Bot,
+  Coins,
+  GraduationCap,
+  Building2,
+  Cpu,
+} from 'lucide-react';
 import { ScrollReveal } from '../common/ScrollReveal';
 
 import { CoverflowCarousel, type CoverflowSlide } from '../ui/coverflow-carousel';
@@ -16,94 +27,85 @@ interface SectorItem {
 
 const SECTORS_DATA: SectorItem[] = [
   {
-    id: 'agentic-ai',
+    id: 'industry',
     trackNum: 'TRACK 01',
-    name: 'Autonomous Neural Agents',
-    category: 'AGENTIC AI',
-    focus: 'Multi-agent orchestration, self-correcting workflows & autonomous cognitive execution.',
-    image: '/sectors/track01_agentic_ai.jpg',
-    icon: Bot,
+    name: 'Industry',
+    category: 'INDUSTRY 4.0',
+    focus: 'Smart factories, AI predictive maintenance, digital twins & industrial process automation.',
+    image: '/sectors/sector01_industry.jpg',
+    icon: Factory,
   },
   {
-    id: 'quantum-ai',
+    id: 'healthcare',
     trackNum: 'TRACK 02',
-    name: 'Quantum Machine Intelligence',
-    category: 'QUANTUM COMPUTING',
-    focus: 'Variational quantum algorithms, quantum neural networks & sub-atomic acceleration.',
-    image: '/sectors/track02_quantum.jpg',
-    icon: Atom,
-  },
-  {
-    id: 'biomedical-ai',
-    trackNum: 'TRACK 03',
-    name: 'Bio-Neural Genomics & Health',
-    category: 'HEALTHCARE & BIOTECH',
-    focus: 'In-silico molecular synthesis, genomic sequence transformers & precision oncology.',
-    image: '/sectors/track03_biomedical.jpg',
+    name: 'Healthcare',
+    category: 'HEALTHCARE & MEDTECH',
+    focus: 'AI clinical diagnostics, medical imaging, precision health monitoring & patient care systems.',
+    image: '/sectors/sector02_healthcare.jpg',
     icon: HeartPulse,
   },
   {
-    id: 'cyber-defense',
+    id: 'agriculture',
+    trackNum: 'TRACK 03',
+    name: 'Agriculture',
+    category: 'AGRITECH',
+    focus: 'Precision crop analytics, smart irrigation, yield forecasting & automated farm intelligence.',
+    image: '/sectors/sector03_agriculture.jpg',
+    icon: Sprout,
+  },
+  {
+    id: 'automobile',
     trackNum: 'TRACK 04',
-    name: 'Cybernetic Defense & Zero-Trust AI',
-    category: 'CYBERSECURITY',
-    focus: 'Adversarial neural immunity, autonomous threat hunting & dark-web defense perimeters.',
-    image: '/sectors/track04_cybersecurity.jpg',
-    icon: ShieldCheck,
+    name: 'Automobile',
+    category: 'AUTOMOTIVE & EV',
+    focus: 'Autonomous mobility, EV battery intelligence, ADAS safety & connected vehicle telemetry.',
+    image: '/sectors/sector04_automobile.jpg',
+    icon: Car,
   },
   {
-    id: 'spatial-intelligence',
+    id: 'robotics-drones',
     trackNum: 'TRACK 05',
-    name: 'Spatial Intelligence & Vision',
-    category: 'COMPUTER VISION',
-    focus: '3D Gaussian splatting, real-time spatial depth, and holographic telepresence systems.',
-    image: '/sectors/track05_spatial_vision.jpg',
-    icon: Eye,
+    name: 'Robotics and Drones',
+    category: 'AUTONOMOUS SYSTEMS',
+    focus: 'Autonomous UAV navigation, drone swarms, intelligent manipulators & field robotics.',
+    image: '/sectors/sector05_robotics_drones.jpg',
+    icon: Bot,
   },
   {
-    id: 'fintech-neural',
+    id: 'fintech',
     trackNum: 'TRACK 06',
-    name: 'FinTech Neural Dynamics & Web3',
-    category: 'ALGORITHMIC FINANCE',
-    focus: 'High-frequency algorithmic forecasting, fraud-immune smart contracts & decentralized risk AI.',
-    image: '/sectors/track06_fintech.jpg',
+    name: 'FinTech',
+    category: 'FINANCIAL TECHNOLOGY',
+    focus: 'AI fraud detection, algorithmic risk modeling, smart digital payments & financial inclusion.',
+    image: '/sectors/sector06_fintech.jpg',
     icon: Coins,
   },
   {
-    id: 'autonomous-swarms',
+    id: 'edtech',
     trackNum: 'TRACK 07',
-    name: 'Autonomous Swarms & Edge Robotics',
-    category: 'EDGE ROBOTICS',
-    focus: 'Decentralized drone swarms, edge neural controllers & cooperative search robotics.',
-    image: '/sectors/track07_swarms_robotics.jpg',
-    icon: Cpu,
+    name: 'EdTech',
+    category: 'EDUCATION TECHNOLOGY',
+    focus: 'Adaptive AI tutoring, personalized learning analytics, skill assessment & interactive labs.',
+    image: '/sectors/sector07_edtech.jpg',
+    icon: GraduationCap,
   },
   {
-    id: 'climate-ai',
+    id: 'smart-city',
     trackNum: 'TRACK 08',
-    name: 'Eco-Neural Systems & Clean Energy',
-    category: 'CLIMATE INTELLIGENCE',
-    focus: 'Smart power grid optimization, agricultural hyperspectral AI & carbon modeling.',
-    image: '/sectors/track08_climate_energy.jpg',
-    icon: Leaf,
+    name: 'Smart City',
+    category: 'URBAN INTELLIGENCE',
+    focus: 'Intelligent traffic optimization, smart energy grids, waste management & civic safety.',
+    image: '/sectors/sector08_smart_city.jpg',
+    icon: Building2,
   },
   {
-    id: 'generative-synthesis',
+    id: 'iot',
     trackNum: 'TRACK 09',
-    name: 'Multimodal Generative Synthesis',
-    category: 'GENERATIVE AI',
-    focus: 'Cross-modal foundation models, real-time neural audio/video engines & world simulation.',
-    image: '/sectors/track09_generative_synthesis.jpg',
-    icon: Wand2,
-  },
-  {
-    id: 'neuro-symbolic',
-    trackNum: 'TRACK 10',
-    name: 'Neuro-Symbolic Reasoning & Logic',
-    category: 'REASONING SYSTEMS',
-    focus: 'Deep deductive logic architectures, formal verification & explainable AI governance.',
-    image: '/sectors/track10_neuro_symbolic.jpg',
-    icon: Network,
+    name: 'IoT',
+    category: 'EDGE & SENSORS',
+    focus: 'Connected edge sensor meshes, TinyML embedded hardware, low-power telemetry & automation.',
+    image: '/sectors/sector09_iot.jpg',
+    icon: Cpu,
   },
 ];
 
@@ -125,11 +127,11 @@ interface SectorsSectionProps {
 
 export const SectorsSection: React.FC<SectorsSectionProps> = ({ setActiveTab }) => {
   return (
-    <section id="sectors" className="py-20 bg-slate-50 border-b border-slate-200 relative overflow-hidden select-none scroll-mt-20">
+    <section id="sectors" className="py-20 bg-gradient-to-b from-purple-100/50 via-purple-50/55 to-white/55 backdrop-blur-[2px] border-b border-purple-300/70 relative overflow-hidden select-none scroll-mt-20">
       
       {/* Background Ambience */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-purple-100/50 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-slate-200/50 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-purple-400/25 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-fuchsia-300/25 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <ScrollReveal direction="up" distance={20} duration={700} className="text-center max-w-3xl mx-auto space-y-3">
@@ -138,7 +140,7 @@ export const SectorsSection: React.FC<SectorsSectionProps> = ({ setActiveTab }) 
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-600 font-sans max-w-xl mx-auto">
-            Key technology domains curating real-world problem statements for VyugamAI 2026. Swipe or use arrow keys to browse sectors.
+            Key technology domains curating real-world problem statements for VyugamAI 2027. Swipe or use arrow keys to browse sectors.
           </p>
         </ScrollReveal>
       </div>
@@ -147,7 +149,7 @@ export const SectorsSection: React.FC<SectorsSectionProps> = ({ setActiveTab }) 
       <div className="relative w-full max-w-6xl mx-auto px-4">
         <CoverflowCarousel
           slides={SECTOR_SLIDES}
-          cardWidth="clamp(220px, 24vw, 320px)"
+          cardWidth="clamp(185px, 52vw, 310px)"
           rotate={44}
           depth={0.6}
           perspective={3}

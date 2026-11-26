@@ -1,5 +1,5 @@
 const { db } = require('../database');
-const { supabase } = require('../config/supabase');
+const { supabase, SUPABASE_URL } = require('../config/supabase');
 
 async function syncAllToSupabase() {
   console.log('====================================================');
@@ -65,9 +65,11 @@ async function syncAllToSupabase() {
 
   console.log('====================================================');
   if (hasSchemaErrors) {
+    const refMatch = (SUPABASE_URL || '').match(/https:\/\/([^.]+)\.supabase\.co/);
+    const projectRef = refMatch ? refMatch[1] : 'hkdbxkoydrclzzhjmumc';
     console.log('⚠️  NOTICE: Tables do not exist in Supabase yet!');
     console.log('👉 Please execute `backend/supabase_schema.sql` in the Supabase SQL Editor:');
-    console.log('   https://supabase.com/dashboard/project/juxfdgsyhpmyujxghqgb/sql/new');
+    console.log(`   https://supabase.com/dashboard/project/${projectRef}/sql/new`);
     console.log('   Once the query runs, execute this sync script again!');
   } else {
     console.log(`🎉 ALL SYNC COMPLETED: ${totalSynced} records synced to Supabase!`);

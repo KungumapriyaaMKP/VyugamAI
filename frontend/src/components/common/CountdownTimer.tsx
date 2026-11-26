@@ -80,11 +80,11 @@ const SlatTimeUnit: React.FC<TimeUnitProps> = ({ value, label, height = 30 }) =>
 
   return (
     <div className="flex flex-col items-center select-none shrink-0">
-      <div className="flex items-center justify-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-2.5 sm:py-2 bg-purple-50/70 border border-purple-200/90 rounded-none shadow-2xs hover:border-[#6D15C2] transition-colors min-w-[56px] sm:min-w-[64px]">
+      <div className="flex items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 py-1.5 sm:px-2.5 sm:py-2 bg-purple-50/70 border border-purple-200/90 rounded-none shadow-2xs hover:border-[#6D15C2] transition-colors min-w-[44px] sm:min-w-[64px]">
         <SlatDigit char={digits[0]} height={height} inkColor="#6D15C2" accentColor="#4c0d87" />
         <SlatDigit char={digits[1]} height={height} inkColor="#6D15C2" accentColor="#4c0d87" />
       </div>
-      <span className="text-[9px] sm:text-[10px] md:text-[11px] font-mono font-black tracking-widest text-[#6D15C2] uppercase mt-1.5 whitespace-nowrap">
+      <span className="text-[8px] sm:text-[10px] md:text-[11px] font-mono font-black tracking-wider sm:tracking-widest text-[#6D15C2] uppercase mt-1.5 whitespace-nowrap">
         {label}
       </span>
     </div>
@@ -114,6 +114,15 @@ export const CountdownTimer: React.FC<{ className?: string }> = ({ className = '
   };
 
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft);
+  const [digitHeight, setDigitHeight] = useState<number>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 480 ? 22 : 30
+  );
+
+  useEffect(() => {
+    const updateHeight = () => setDigitHeight(window.innerWidth < 480 ? 22 : 30);
+    window.addEventListener('resize', updateHeight, { passive: true });
+    return () => window.removeEventListener('resize', updateHeight);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -124,7 +133,7 @@ export const CountdownTimer: React.FC<{ className?: string }> = ({ className = '
   }, [targetTime]);
 
   return (
-    <div className={`bg-white/95 backdrop-blur-sm p-3.5 sm:p-4 md:p-5 rounded-none border border-purple-200/90 shadow-2xs relative w-full overflow-hidden ${className}`}>
+    <div className={`bg-white/95 backdrop-blur-sm p-3 sm:p-4 md:p-5 rounded-none border border-purple-200/90 shadow-2xs relative w-full overflow-hidden ${className}`}>
       <div className="flex flex-col lg:flex-row items-center lg:justify-between gap-3 sm:gap-4 md:gap-5">
         
         {/* Left: Clock Icon + Deadline Details */}
@@ -143,14 +152,14 @@ export const CountdownTimer: React.FC<{ className?: string }> = ({ className = '
         </div>
 
         {/* Right: Full Time strictly on a Single Line without clipping or overflowing */}
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2 md:gap-2.5 flex-nowrap shrink-0 overflow-visible">
-          <SlatTimeUnit value={timeLeft.days} label="DAYS" height={30} />
-          <span className="font-mono text-sm sm:text-base md:text-lg font-black text-[#6D15C2]/40 mb-4 sm:mb-5 select-none">:</span>
-          <SlatTimeUnit value={timeLeft.hours} label="HOURS" height={30} />
-          <span className="font-mono text-sm sm:text-base md:text-lg font-black text-[#6D15C2]/40 mb-4 sm:mb-5 select-none">:</span>
-          <SlatTimeUnit value={timeLeft.minutes} label="MINUTES" height={30} />
-          <span className="font-mono text-sm sm:text-base md:text-lg font-black text-[#6D15C2]/40 mb-4 sm:mb-5 select-none">:</span>
-          <SlatTimeUnit value={timeLeft.seconds} label="SECONDS" height={30} />
+        <div className="flex items-center justify-center gap-1 sm:gap-2 md:gap-2.5 flex-nowrap shrink-0 overflow-visible">
+          <SlatTimeUnit value={timeLeft.days} label="DAYS" height={digitHeight} />
+          <span className="font-mono text-xs sm:text-base md:text-lg font-black text-[#6D15C2]/40 mb-4 sm:mb-5 select-none">:</span>
+          <SlatTimeUnit value={timeLeft.hours} label="HOURS" height={digitHeight} />
+          <span className="font-mono text-xs sm:text-base md:text-lg font-black text-[#6D15C2]/40 mb-4 sm:mb-5 select-none">:</span>
+          <SlatTimeUnit value={timeLeft.minutes} label="MINUTES" height={digitHeight} />
+          <span className="font-mono text-xs sm:text-base md:text-lg font-black text-[#6D15C2]/40 mb-4 sm:mb-5 select-none">:</span>
+          <SlatTimeUnit value={timeLeft.seconds} label="SECONDS" height={digitHeight} />
         </div>
 
       </div>

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { X, Shield, GraduationCap, UserCheck } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import type { UserRole } from '../../types';
+import { HACKATHON_DEPARTMENTS } from '../../config/hackathon';
+import { validateStrongPassword } from '../../utils/passwordValidation';
+import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -17,9 +19,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [loginRole, setLoginRole] = useState<UserRole>('student');
-  const [role, setRole] = useState<UserRole>('student');
   const [college, setCollege] = useState('Sri Eshwar College of Engineering');
+  const [department, setDepartment] = useState<string>(HACKATHON_DEPARTMENTS[0]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,15 +34,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
 
     if (mode === 'login') {
       const normalizedInput = email.trim().toLowerCase();
-      if (loginRole === 'admin' || normalizedInput === 'vyugamadmin' || normalizedInput === 'vyugamadmin@sece.ac.in') {
-        if (
-          (normalizedInput !== 'vyugamadmin' && normalizedInput !== 'vyugamadmin@sece.ac.in') ||
-          password !== 'VyugamAI2026@password123'
-        ) {
-          setError('Invalid Admin credentials.');
-          setIsSubmitting(false);
-          return;
-        }
+      if (normalizedInput === 'vyugamadmin' || normalizedInput === 'vyugamadmin@sece.ac.in') {
         const res = await login('VyugamAdmin', password);
         setIsSubmitting(false);
         if (res.success) {
@@ -81,13 +74,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
         return;
       }
 
+      const passwordErr = validateStrongPassword(password);
+      if (passwordErr) {
+        setError(passwordErr);
+        setIsSubmitting(false);
+        return;
+      }
+
       const res = await register({
         name,
         email: normalizedEmail,
         password,
-        role,
+        role: 'student',
         college: college || 'Sri Eshwar College of Engineering',
-        department: 'AI & Data Science',
+        department: department || HACKATHON_DEPARTMENTS[0],
         phone: cleanPhone,
       });
       setIsSubmitting(false);
@@ -107,16 +107,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
           <div className="flex items-center gap-3">
             <div className="h-10 bg-white rounded-none border border-slate-300 px-2 py-0.5 shrink-0 flex items-center justify-center shadow-xs">
               <img
-                src="/sece_logo/generated-1 (1).png"
+                src="/sece_logo/vyugam-logo.png"
                 alt="Vyugam AI Logo"
                 className="h-8 w-auto object-contain"
               />
             </div>
             <div>
               <h3 className="text-base font-bold text-[#0a2540] leading-tight">
-                {mode === 'login' ? (loginRole === 'admin' ? 'Admin Log In' : 'Hackathon Portal Log In') : 'Sign Up'}
+                {mode === 'login' ? 'Hackathon Portal Log In' : 'Sign Up'}
               </h3>
-              <p className="text-[11px] text-slate-500 font-medium">Vyugam AI 2026 &bull; Sri Eshwar</p>
+              <p className="text-[11px] text-slate-500 font-medium">Vyugam AI 2027 &bull; Sri Eshwar</p>
             </div>
           </div>
           <button
@@ -132,66 +132,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
           {error && (
             <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-none">
               {error}
-            </div>
-          )}
-
-          {/* Account Role Selector: 3 options in Log In (including Admin), 2 options in Sign Up (Student & Jury only) */}
-          {mode === 'login' ? (
-            <div>
-              <label className="block font-semibold mb-1 text-slate-700">Account Type *</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { r: 'student', label: 'Student', icon: GraduationCap },
-                  { r: 'evaluator', label: 'Jury', icon: UserCheck },
-                  { r: 'admin', label: 'Admin', icon: Shield },
-                ].map((item) => (
-                  <button
-                    key={item.r}
-                    type="button"
-                    onClick={() => {
-                      setError(null);
-                      setEmail('');
-                      setPassword('');
-                      setLoginRole(item.r as UserRole);
-                    }}
-                    className={`p-2 rounded-none border flex flex-col items-center gap-1 font-semibold transition-all cursor-pointer ${
-                      loginRole === item.r
-                        ? 'bg-blue-50 border-[#1755a7] text-[#1755a7] shadow-xs'
-                        : 'bg-slate-50 border-slate-300 text-slate-600 hover:border-slate-400'
-                    }`}
-                  >
-                    <item.icon className="w-4 h-4" />
-                    <span className="text-[10px]">{item.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div>
-              <label className="block font-semibold mb-1 text-slate-700">Account Type *</label>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { r: 'student', label: 'Student', icon: GraduationCap },
-                  { r: 'evaluator', label: 'Jury', icon: UserCheck },
-                ].map((item) => (
-                  <button
-                    key={item.r}
-                    type="button"
-                    onClick={() => {
-                      setError(null);
-                      setRole(item.r as UserRole);
-                    }}
-                    className={`p-2 rounded-none border flex flex-col items-center gap-1 font-semibold transition-all cursor-pointer ${
-                      role === item.r
-                        ? 'bg-blue-50 border-[#1755a7] text-[#1755a7] shadow-xs'
-                        : 'bg-slate-50 border-slate-300 text-slate-600 hover:border-slate-400'
-                    }`}
-                  >
-                    <item.icon className="w-4 h-4" />
-                    <span className="text-[10px]">{item.label}</span>
-                  </button>
-                ))}
-              </div>
             </div>
           )}
 
@@ -212,15 +152,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
 
           <div>
             <label className="block font-semibold mb-1 text-slate-700">
-              {mode === 'login' && loginRole === 'admin' ? 'Admin Name *' : 'Email Address * (@sece.ac.in)'}
+              Email Address * (@sece.ac.in)
             </label>
             <input
-              type={mode === 'login' && loginRole === 'admin' ? 'text' : 'email'}
+              type="email"
               autoComplete="off"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={mode === 'login' && loginRole === 'admin' ? 'Enter admin name' : 'yourname@sece.ac.in'}
+              placeholder="yourname@sece.ac.in"
               className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2 text-slate-900 focus:outline-none focus:border-[#1755a7] focus:ring-1 focus:ring-[#1755a7]"
             />
           </div>
@@ -257,10 +197,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder={mode === 'register' ? 'Strong password (8+ chars)' : '••••••••'}
               className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2 text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
             />
-            {mode === 'login' && loginRole !== 'admin' && (
+            {mode === 'register' && <PasswordStrengthMeter password={password} />}
+            {mode === 'login' && (
               <div className="flex justify-end mt-1.5">
                 <button
                   type="button"
@@ -277,15 +218,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
           </div>
 
           {mode === 'register' && (
-            <div>
-              <label className="block font-semibold mb-1 text-slate-700">College / Institution</label>
-              <input
-                type="text"
-                value={college}
-                onChange={(e) => setCollege(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2 text-slate-900 focus:outline-none focus:border-[#1755a7] focus:ring-1 focus:ring-[#1755a7]"
-              />
-            </div>
+            <>
+              <div>
+                <label className="block font-semibold mb-1 text-slate-700">Department</label>
+                <select
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2 text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
+                >
+                  {HACKATHON_DEPARTMENTS.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-1 text-slate-700">College / Institution</label>
+                <input
+                  type="text"
+                  value={college}
+                  onChange={(e) => setCollege(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2 text-slate-900 focus:outline-none focus:border-[#1755a7] focus:ring-1 focus:ring-[#1755a7]"
+                />
+              </div>
+            </>
           )}
 
           <button
@@ -296,9 +254,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, mode, onClose, onS
             {isSubmitting
               ? 'Processing...'
               : mode === 'login'
-              ? loginRole === 'admin'
-                ? 'Login as Admin'
-                : 'Log In'
+              ? 'Log In'
               : 'Sign Up'}
           </button>
 

@@ -14,32 +14,55 @@ function seedDatabase() {
     insertUser.run(u);
   }
 
-  // Check if problem statements exist
-  const psCount = db.prepare('SELECT COUNT(*) as count FROM problem_statements').get().count;
-  if (psCount === 0) {
-    console.log('Seeding initial problem statements...');
-    const insertPS = db.prepare(`
-      INSERT INTO problem_statements (id, title, category, domain_bucket, organization, description, desired_outcome, complexity, dataset_url)
-      VALUES (@id, @title, @category, @domain_bucket, @organization, @description, @desired_outcome, @complexity, @dataset_url)
-    `);
-
-    for (const ps of sampleProblemStatements) {
-      insertPS.run(ps);
-    }
+  // Update existing team/submission foreign key references from old dummy IDs if needed
+  try {
+    db.prepare("UPDATE teams SET problem_statement_id = 'SIH26261' WHERE problem_statement_id LIKE 'VYUGAM-%'").run();
+    db.prepare("UPDATE submissions SET problem_statement_id = 'SIH26261' WHERE problem_statement_id LIKE 'VYUGAM-%'").run();
+  } catch (err) {
+    // ignore
   }
 
-  // Check if announcements exist
-  const annCount = db.prepare('SELECT COUNT(*) as count FROM announcements').get().count;
-  if (annCount === 0) {
-    console.log('Seeding initial announcements...');
-    const insertAnn = db.prepare(`
-      INSERT INTO announcements (id, title, message, category, is_banner)
-      VALUES (@id, @title, @message, @category, @is_banner)
-    `);
+  // Insert or Replace all official SIH 2026 problem statements (10 Software, 10 Hardware)
+  console.log('Seeding official SIH 2026 problem statements...');
+  const insertPS = db.prepare(`
+    INSERT INTO problem_statements (id, title, category, domain_bucket, organization, description, desired_outcome, complexity, dataset_url, submissions_count, is_active)
+    VALUES (@id, @title, @category, @domain_bucket, @organization, @description, @desired_outcome, @complexity, @dataset_url, 0, 1)
+    ON CONFLICT(id) DO UPDATE SET
+      title = excluded.title,
+      category = excluded.category,
+      domain_bucket = excluded.domain_bucket,
+      organization = excluded.organization,
+      description = excluded.description,
+      desired_outcome = excluded.desired_outcome,
+      complexity = excluded.complexity,
+      dataset_url = excluded.dataset_url
+  `);
 
-    for (const ann of sampleAnnouncements) {
-      insertAnn.run(ann);
-    }
+  for (const ps of sampleProblemStatements) {
+    insertPS.run(ps);
+  }
+
+  // Delete obsolete dummy problem statements if any remain
+  try {
+    db.prepare("DELETE FROM problem_statements WHERE id LIKE 'VYUGAM-%'").run();
+  } catch (e) {
+    // ignore
+  }
+
+  // Insert or Update announcements
+  console.log('Seeding announcements...');
+  const insertAnn = db.prepare(`
+    INSERT INTO announcements (id, title, message, category, is_banner)
+    VALUES (@id, @title, @message, @category, @is_banner)
+    ON CONFLICT(id) DO UPDATE SET
+      title = excluded.title,
+      message = excluded.message,
+      category = excluded.category,
+      is_banner = excluded.is_banner
+  `);
+
+  for (const ann of sampleAnnouncements) {
+    insertAnn.run(ann);
   }
 
   // Seed sample team and submission if empty
@@ -50,7 +73,7 @@ function seedDatabase() {
     db.prepare(`
       INSERT INTO teams (id, name, leader_id, college, track, problem_statement_id, status)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(teamId, 'Neural Knights', 'user-student-01', 'Sri Eshwar College of Engineering', 'Software', 'VYUGAM-001', 'submitted');
+    `).run(teamId, 'Neural Knights', 'user-student-01', 'Sri Eshwar College of Engineering', 'Software', 'SIH26261', 'submitted');
 
     // Add team members
     const insertMember = db.prepare(`
@@ -70,19 +93,19 @@ function seedDatabase() {
     `).run(
       subId,
       teamId,
-      'VYUGAM-001',
-      'CampusGrid AI: Smart Microgrid Optimization Protocol',
-      'An end to end IoT telemetry pipeline powered by LSTM neural networks to dynamically predict classroom occupancy and balance solar inverter output.',
-      'Our solution features edge sensors connected via MQTT, real time stream processing with Apache Kafka, and a Next.js live telemetry dashboard for campus facilities management.',
-      'Python, PyTorch, React, Node.js, MQTT, Docker, SQLite',
+      'SIH26261',
+      'AICTE Sentinel: Autonomous Regulatory Document & Infrastructure Verification Engine',
+      'An end-to-end multi-modal AI pipeline utilizing OCR, spatial document consistency models, and automated authority verification APIs to validate AICTE institutional approvals in real time.',
+      'Our solution features a FastAPI backend with paddleOCR, tamper-detection neural models, cross-institution anomaly graphs, and an interactive executive dashboard for AICTE Regulation Bureau officials.',
+      'Python, PyTorch, React, Node.js, OCR, Docker, SQLite',
       'https://vyugam.edu/docs/neural_knights_ppt.pdf',
-      'https://github.com/vyugam-ai/neural-knights-energy-ai',
-      'https://youtube.com/watch?v=demo_vyugam_001',
+      'https://github.com/vyugam-ai/aicte-compliance-sentinel',
+      'https://youtube.com/watch?v=demo_sih26261',
       'under_review'
     );
 
     // Update PS submissions_count
-    db.prepare('UPDATE problem_statements SET submissions_count = submissions_count + 1 WHERE id = ?').run('VYUGAM-001');
+    db.prepare('UPDATE problem_statements SET submissions_count = submissions_count + 1 WHERE id = ?').run('SIH26261');
 
     // Add sample evaluation
     db.prepare(`
@@ -94,10 +117,16 @@ function seedDatabase() {
       'user-eval-01',
       18, 19, 17, 18, 19,
       91,
-      'Exceptional architectural design and clear IoT integration strategy. Highly viable for immediate college campus implementation.',
+      'Exceptional architectural design and clear regulatory verification strategy. Highly viable for immediate AICTE institutional deployment.',
       'Shortlist'
     );
   }
+
+  // Update submission count for SIH26261 if team has submitted
+  db.prepare(`
+    UPDATE problem_statements 
+    SET submissions_count = (SELECT COUNT(*) FROM submissions WHERE submissions.problem_statement_id = problem_statements.id)
+  `).run();
 
   console.log('Database seeding process complete.');
 }

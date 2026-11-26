@@ -23,7 +23,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return saved ? JSON.parse(saved) : null;
   });
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('vyugam_token'));
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const verifyUser = async () => {
@@ -33,7 +33,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (saved) {
             setUser(JSON.parse(saved));
           }
-          setIsLoading(false);
           return;
         }
         try {
@@ -49,7 +48,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
       }
-      setIsLoading(false);
     };
 
     verifyUser();
@@ -59,24 +57,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const normalizedEmail = (email || '').trim().toLowerCase();
 
     if (normalizedEmail === 'vyugamadmin' || normalizedEmail === 'vyugamadmin@sece.ac.in') {
-      if (password !== 'VyugamAI2026@password123') {
-        return { success: false, error: 'Invalid Admin credentials.' };
+      try {
+        const res = await apiClient.post('/auth/login', { email: 'VyugamAdmin', password });
+        if (res.data.success) {
+          setToken(res.data.token);
+          setUser(res.data.user);
+          localStorage.setItem('vyugam_token', res.data.token);
+          localStorage.setItem('vyugam_user', JSON.stringify(res.data.user));
+          return { success: true };
+        }
+        return { success: false, error: res.data.error || 'Invalid Admin credentials.' };
+      } catch (err: any) {
+        return { success: false, error: err.response?.data?.error || 'Invalid Admin credentials.' };
       }
-      const adminUser: User = {
-        id: 'user-admin-01',
-        name: 'VyugamAdmin',
-        email: 'vyugamadmin@sece.ac.in',
-        role: 'admin',
-        college: 'Sri Eshwar College of Engineering',
-        department: '',
-        phone: ''
-      };
-      const adminToken = `sb-jwt-admin-${Date.now()}`;
-      setToken(adminToken);
-      setUser(adminUser);
-      localStorage.setItem('vyugam_token', adminToken);
-      localStorage.setItem('vyugam_user', JSON.stringify(adminUser));
-      return { success: true };
     }
 
     if (!normalizedEmail.endsWith('@sece.ac.in')) {
@@ -183,6 +176,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const switchDemoRole = async (role: UserRole) => {
+    if (role === 'admin') {
+      return;
+    }
     try {
       setIsLoading(true);
       const res = await apiClient.post('/auth/demo-switch', { role });

@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Eye, EyeOff, ArrowLeft, CheckCircle, AlertCircle, Mail, User, Shield, Lock, ArrowRight, Trophy, Phone } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft, CheckCircle, AlertCircle, Mail, User, Lock, ArrowRight, Phone } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import type { UserRole } from '../../types';
-import { RobotHero } from './robot-hero';
+import { HACKATHON_DEPARTMENTS } from '../../config/hackathon';
+import { validateStrongPassword } from '../../utils/passwordValidation';
+import { PasswordStrengthMeter } from '../common/PasswordStrengthMeter';
+
+const RobotHero = React.lazy(() => import('./robot-hero').then((m) => ({ default: m.RobotHero })));
 
 interface LoginPageProps {
   initialMode?: 'login' | 'signup';
@@ -39,7 +42,16 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
 
   // Sign In Form State
   const [showPassword, setShowPassword] = useState(false);
-  const [loginRole, setLoginRole] = useState<'student' | 'evaluator' | 'admin'>('student');
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktopViewport(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -52,9 +64,8 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'student' as UserRole,
     college: 'Sri Eshwar College of Engineering',
-    department: 'Department of AI & DS',
+    department: HACKATHON_DEPARTMENTS[0] as string,
     phone: ''
   });
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
@@ -127,27 +138,15 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
   const handleSignInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.email || !formData.password) {
-      setErrorMsg(
-        loginRole === 'admin'
-          ? 'Please enter both Admin Name and password.'
-          : 'Please enter both your email address and password.'
-      );
+      setErrorMsg('Please enter both your email address and password.');
       return;
     }
 
     const rawInput = formData.email.trim();
     const normalizedInput = rawInput.toLowerCase();
 
-    // Direct Admin Login check
-    if (loginRole === 'admin' || normalizedInput === 'vyugamadmin' || normalizedInput === 'vyugamadmin@sece.ac.in') {
-      if (normalizedInput !== 'vyugamadmin' && normalizedInput !== 'vyugamadmin@sece.ac.in') {
-        setErrorMsg('Invalid Admin credentials.');
-        return;
-      }
-      if (formData.password !== 'VyugamAI2026@password123') {
-        setErrorMsg('Invalid Admin credentials.');
-        return;
-      }
+    // Direct Admin Login check (silent when typed by coordinator)
+    if (normalizedInput === 'vyugamadmin' || normalizedInput === 'vyugamadmin@sece.ac.in') {
       try {
         setIsSubmitting(true);
         setErrorMsg(null);
@@ -199,40 +198,9 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
     }
   };
 
-  // Sign Up / Admin Login Handler
+  // Sign Up Handler
   const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // When Admin role is selected: login Admin directly
-    if (signUpData.role === 'admin') {
-      if (signUpData.name.trim() !== 'VyugamAdmin' && signUpData.name.trim().toLowerCase() !== 'vyugamadmin') {
-        setErrorMsg('Invalid Admin credentials.');
-        return;
-      }
-      if (signUpData.password !== 'VyugamAI2026@password123') {
-        setErrorMsg('Invalid Admin credentials.');
-        return;
-      }
-      try {
-        setIsSubmitting(true);
-        setErrorMsg(null);
-        setSuccessMsg(null);
-        const res = await login('VyugamAdmin', signUpData.password);
-        if (res.success) {
-          setSuccessMsg('Admin logged in successfully!');
-          setTimeout(() => {
-            window.location.hash = '#admin-portal';
-          }, 700);
-        } else {
-          setErrorMsg(res.error || 'Invalid Admin credentials.');
-        }
-      } catch (err: any) {
-        setErrorMsg('Admin login failed: ' + (err.message || 'Server error'));
-      } finally {
-        setIsSubmitting(false);
-      }
-      return;
-    }
 
     if (!signUpData.name.trim()) {
       setErrorMsg('Full Name is required.');
@@ -252,8 +220,9 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
       setErrorMsg('Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.');
       return;
     }
-    if (signUpData.password.length < 6) {
-      setErrorMsg('Password must be at least 6 characters long.');
+    const passwordErr = validateStrongPassword(signUpData.password);
+    if (passwordErr) {
+      setErrorMsg(passwordErr);
       return;
     }
     if (signUpData.password !== signUpData.confirmPassword) {
@@ -270,9 +239,9 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
         name: signUpData.name.trim(),
         email: normalizedEmail,
         password: signUpData.password,
-        role: signUpData.role,
+        role: 'student',
         college: signUpData.college || 'Sri Eshwar College of Engineering',
-        department: signUpData.department || 'Department of AI & DS',
+        department: signUpData.department || HACKATHON_DEPARTMENTS[0],
         phone: cleanPhone
       });
 
@@ -334,8 +303,9 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
       setErrorMsg('Please enter the 6-digit verification code.');
       return;
     }
-    if (newPassword.length < 6) {
-      setErrorMsg('New passcode must be at least 6 characters long.');
+    const resetPasswordErr = validateStrongPassword(newPassword);
+    if (resetPasswordErr) {
+      setErrorMsg(resetPasswordErr);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -371,7 +341,7 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
   };
 
   return (
-    <div className="min-h-screen w-screen bg-[#fbf9fe] text-slate-900 flex flex-col justify-center items-center p-4 sm:p-6 lg:p-10 relative overflow-x-hidden selection:bg-purple-600 selection:text-white">
+    <div className="min-h-screen w-full bg-[#fbf9fe] text-slate-900 flex flex-col justify-center items-center p-4 sm:p-6 lg:p-10 relative overflow-x-hidden selection:bg-purple-600 selection:text-white">
       
       {/* Ambient Cyber Neon Glows (Clean white with purple, not too dark) */}
       <div className="absolute top-0 left-1/4 w-[550px] h-[550px] bg-purple-300/25 rounded-full blur-[130px] pointer-events-none" />
@@ -404,12 +374,12 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
         {/* Brand Pill */}
         <div className="flex items-center gap-2.5 px-3 py-1.5 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-xl shadow-xs">
           <img
-            src="/sece_logo/generated-1 (1).png"
+            src="/sece_logo/vyugam-logo.png"
             alt="Vyugam AI"
-            className="h-5 w-auto object-contain"
+            className="h-6 w-auto object-contain"
           />
           <span className="text-xs font-bold tracking-tight text-slate-800">
-            VYUGAM <span className="text-purple-600">AI 2026</span>
+            VYUGAM <span className="text-purple-600">AI 2027</span>
           </span>
         </div>
       </div>
@@ -418,27 +388,37 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
       <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
         
         {/* ======================================================== */}
-        {/* LEFT COLUMN: INTERACTIVE 3D ROBOT HERO                   */}
+        {/* LEFT COLUMN: INTERACTIVE 3D ROBOT HERO (Desktop Only)    */}
         {/* ======================================================== */}
-        <div className="lg:col-span-6 w-full flex flex-col justify-center">
-          <div className="w-full h-[500px] sm:h-[560px] lg:h-[620px] rounded-2xl overflow-hidden border border-slate-200/80 shadow-xl shadow-purple-500/5 relative bg-gradient-to-b from-purple-50/40 via-slate-50 to-white">
-            <RobotHero
-              backgroundText="VYUGAM"
-              scale={1.05}
-              pantallaColor="#00ffc6"
-              pantallaBrillo={1.4}
-              color="#d4d4d8"
-              metalness={0.1}
-              showNav={false}
-            />
+        {isDesktopViewport && (
+          <div className="hidden lg:flex lg:col-span-6 w-full flex-col justify-center">
+            <div className="w-full h-[560px] lg:h-[620px] rounded-2xl overflow-hidden border border-slate-200/80 shadow-xl shadow-purple-500/5 relative bg-gradient-to-b from-purple-50/40 via-slate-50 to-white">
+              <React.Suspense
+                fallback={
+                  <div className="w-full h-full flex items-center justify-center text-xs font-mono text-purple-600">
+                    Loading Arena...
+                  </div>
+                }
+              >
+                <RobotHero
+                  backgroundText="VYUGAM"
+                  scale={1.05}
+                  pantallaColor="#00ffc6"
+                  pantallaBrillo={1.4}
+                  color="#d4d4d8"
+                  metalness={0.1}
+                  showNav={false}
+                />
+              </React.Suspense>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* ======================================================== */}
         {/* RIGHT COLUMN: CLEAN PROFESSIONAL LOGIN / SIGN UP FORM    */}
         {/* ======================================================== */}
-        <div className="lg:col-span-6 w-full">
-          <div className="relative bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 lg:p-9 shadow-xl shadow-slate-200/60">
+        <div className="lg:col-span-6 w-full max-w-lg mx-auto lg:max-w-none">
+          <div className="relative bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-8 lg:p-9 shadow-xl shadow-slate-200/60">
             
             {/* Segment Tab Switcher: Log In vs Sign Up */}
             <div className="flex bg-slate-100/90 p-1 rounded-xl mb-6">
@@ -486,7 +466,7 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
                     Create an account
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                    Register to submit ideas, collaborate, or evaluate teams
+                    Register to submit ideas and collaborate with your team
                   </p>
                 </div>
               )}
@@ -532,56 +512,23 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
             {/* ==================================================== */}
             {viewMode === 'signin' && (
               <form onSubmit={handleSignInSubmit} className="space-y-4" autoComplete="off">
-                {/* Account Type / Role Selection on Log In */}
+                {/* Email Field */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Account Type *
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { role: 'student', label: 'Student', icon: User, desc: 'Participant' },
-                      { role: 'evaluator', label: 'Jury', icon: Trophy, desc: 'Evaluator' },
-                      { role: 'admin', label: 'Admin', icon: Shield, desc: 'Coordinator' },
-                    ].map((item) => (
-                      <button
-                        key={item.role}
-                        type="button"
-                        onClick={() => {
-                          setErrorMsg(null);
-                          setLoginRole(item.role as any);
-                          setFormData((prev) => ({ ...prev, email: '', password: '' }));
-                        }}
-                        className={`p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
-                          loginRole === item.role
-                            ? 'bg-purple-50 border-purple-600 text-purple-900 shadow-xs'
-                            : 'bg-slate-50/60 border-slate-200 text-slate-600 hover:bg-white hover:border-slate-300'
-                        }`}
-                      >
-                        <item.icon className={`w-3.5 h-3.5 ${loginRole === item.role ? 'text-purple-600' : 'text-slate-400'}`} />
-                        <span className="text-xs font-semibold">{item.label}</span>
-                        <span className="text-[10px] text-slate-400">{item.desc}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Email or Admin Name Field */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    {loginRole === 'admin' ? 'Admin Name *' : 'Email Address *'}
+                    Email Address *
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                      {loginRole === 'admin' ? <User className="w-4 h-4" /> : <Mail className="w-4 h-4" />}
+                      <Mail className="w-4 h-4" />
                     </div>
                     <input
-                      type={loginRole === 'admin' ? 'text' : 'email'}
+                      type="email"
                       name="email"
                       autoComplete="off"
                       required
                       value={formData.email}
                       onChange={handleInputChange}
-                      placeholder={loginRole === 'admin' ? 'Enter admin name' : 'name@sece.ac.in'}
+                      placeholder="name@sece.ac.in"
                       className="w-full pl-10 pr-4 py-2.5 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-100 transition-all placeholder:text-slate-400"
                     />
                   </div>
@@ -615,29 +562,27 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
                   </div>
                 </div>
 
-                {/* Remember Me & Forgot Password (Only for Student / Jury) */}
-                {loginRole !== 'admin' && (
-                  <div className="flex items-center justify-between text-xs pt-0.5">
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        name="rememberMe"
-                        checked={formData.rememberMe}
-                        onChange={handleInputChange}
-                        className="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
-                      />
-                      <span className="text-slate-600 font-medium">Remember me</span>
-                    </label>
+                {/* Remember Me & Forgot Password */}
+                <div className="flex items-center justify-between text-xs pt-0.5">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      name="rememberMe"
+                      checked={formData.rememberMe}
+                      onChange={handleInputChange}
+                      className="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                    />
+                    <span className="text-slate-600 font-medium">Remember me</span>
+                  </label>
 
-                    <button
-                      type="button"
-                      onClick={handleSwitchToForgot}
-                      className="font-semibold text-purple-600 hover:text-purple-700 hover:underline cursor-pointer"
-                    >
-                      Forgot password?
-                    </button>
-                  </div>
-                )}
+                  <button
+                    type="button"
+                    onClick={handleSwitchToForgot}
+                    className="font-semibold text-purple-600 hover:text-purple-700 hover:underline cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
 
                 {/* Primary Button */}
                 <button
@@ -645,55 +590,17 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
                   disabled={isSubmitting}
                   className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-semibold text-sm rounded-xl shadow-sm hover:shadow transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer mt-1"
                 >
-                  <span>
-                    {isSubmitting
-                      ? 'Signing in...'
-                      : loginRole === 'admin'
-                      ? 'Login as Admin'
-                      : 'Sign In'}
-                  </span>
+                  <span>{isSubmitting ? 'Signing in...' : 'Sign In'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
             )}
 
             {/* ==================================================== */}
-            {/* VIEW 2: SIGN UP FORM (STUDENT & JURY ONLY)           */}
+            {/* VIEW 2: SIGN UP FORM                                 */}
             {/* ==================================================== */}
             {viewMode === 'signup' && (
               <form onSubmit={handleSignUpSubmit} className="space-y-3.5" autoComplete="off">
-                
-                {/* Account Type / Role Selection (Student & Jury only) */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Account Type *
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { role: 'student', label: 'Student', icon: User, desc: 'Participant' },
-                      { role: 'evaluator', label: 'Jury', icon: Trophy, desc: 'Evaluator' },
-                    ].map((item) => (
-                      <button
-                        key={item.role}
-                        type="button"
-                        onClick={() => {
-                          setErrorMsg(null);
-                          setSignUpData(prev => ({ ...prev, role: item.role as UserRole }));
-                        }}
-                        className={`p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
-                          signUpData.role === item.role
-                            ? 'bg-purple-50 border-purple-600 text-purple-900 shadow-xs'
-                            : 'bg-slate-50/60 border-slate-200 text-slate-600 hover:bg-white hover:border-slate-300'
-                        }`}
-                      >
-                        <item.icon className={`w-3.5 h-3.5 ${signUpData.role === item.role ? 'text-purple-600' : 'text-slate-400'}`} />
-                        <span className="text-xs font-semibold">{item.label}</span>
-                        <span className="text-[10px] text-slate-400">{item.desc}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
                 {/* Full Name */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -784,63 +691,69 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
                     onChange={handleSignUpInputChange}
                     className="w-full px-3 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-100 transition-all cursor-pointer"
                   >
-                    <option value="Department of AI & DS">AI & Data Science (Official Track)</option>
-                    <option value="Computer Science & Engineering">Computer Science & Engineering</option>
-                    <option value="Information Technology">Information Technology</option>
-                    <option value="Cyber Security">Cyber Security Wing</option>
-                    <option value="Electronics & Communication">Electronics & Communication</option>
+                    {HACKATHON_DEPARTMENTS.map((dept) => (
+                      <option key={dept} value={dept}>
+                        {dept}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 {/* Password & Confirm */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Password *
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showSignUpPassword ? 'text' : 'password'}
-                        name="password"
-                        required
-                        value={signUpData.password}
-                        onChange={handleSignUpInputChange}
-                        placeholder="Min 6 chars"
-                        className="w-full pl-3 pr-8 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-100 transition-all"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowSignUpPassword(!showSignUpPassword)}
-                        className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
-                      >
-                        {showSignUpPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      </button>
+                <div className="space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Password *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showSignUpPassword ? 'text' : 'password'}
+                          name="password"
+                          required
+                          value={signUpData.password}
+                          onChange={handleSignUpInputChange}
+                          placeholder="Strong password (8+ chars)"
+                          className="w-full pl-3 pr-8 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-100 transition-all"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                          className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                        >
+                          {showSignUpPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
                     </div>
-                  </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Confirm *
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showSignUpConfirmPassword ? 'text' : 'password'}
-                        name="confirmPassword"
-                        required
-                        value={signUpData.confirmPassword}
-                        onChange={handleSignUpInputChange}
-                        placeholder="Confirm password"
-                        className="w-full pl-3 pr-8 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-100 transition-all"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowSignUpConfirmPassword(!showSignUpConfirmPassword)}
-                        className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
-                      >
-                        {showSignUpConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      </button>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Confirm *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showSignUpConfirmPassword ? 'text' : 'password'}
+                          name="confirmPassword"
+                          required
+                          value={signUpData.confirmPassword}
+                          onChange={handleSignUpInputChange}
+                          placeholder="Confirm password"
+                          className="w-full pl-3 pr-8 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-100 transition-all"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowSignUpConfirmPassword(!showSignUpConfirmPassword)}
+                          className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                        >
+                          {showSignUpConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
                     </div>
                   </div>
+                  <PasswordStrengthMeter
+                    password={signUpData.password}
+                    confirmPassword={signUpData.confirmPassword}
+                  />
                 </div>
 
                 {/* Submit Button */}
@@ -916,52 +829,58 @@ export function LoginPage({ initialMode = 'login', onNavigateHome, onNavigateSig
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          New Password *
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showNewPassword ? 'text' : 'password'}
-                            required
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            placeholder="Min 6 chars"
-                            className="w-full pl-3 pr-8 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowNewPassword(!showNewPassword)}
-                            className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
-                          >
-                            {showNewPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                          </button>
+                    <div className="space-y-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            New Password *
+                          </label>
+                          <div className="relative">
+                            <input
+                              type={showNewPassword ? 'text' : 'password'}
+                              required
+                              value={newPassword}
+                              onChange={(e) => setNewPassword(e.target.value)}
+                              placeholder="Strong password (8+ chars)"
+                              className="w-full pl-3 pr-8 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowNewPassword(!showNewPassword)}
+                              className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                            >
+                              {showNewPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
                         </div>
-                      </div>
 
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Confirm *
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showConfirmPassword ? 'text' : 'password'}
-                            required
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="Confirm password"
-                            className="w-full pl-3 pr-8 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
-                          >
-                            {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                          </button>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Confirm *
+                          </label>
+                          <div className="relative">
+                            <input
+                              type={showConfirmPassword ? 'text' : 'password'}
+                              required
+                              value={confirmPassword}
+                              onChange={(e) => setConfirmPassword(e.target.value)}
+                              placeholder="Confirm password"
+                              className="w-full pl-3 pr-8 py-2 bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-purple-600"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                              className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                            >
+                              {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
                         </div>
                       </div>
+                      <PasswordStrengthMeter
+                        password={newPassword}
+                        confirmPassword={confirmPassword}
+                      />
                     </div>
 
                     <button

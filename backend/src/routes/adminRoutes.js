@@ -2,7 +2,11 @@ const express = require('express');
 const router = express.Router();
 const { v4: uuidv4 } = require('uuid');
 const { db } = require('../database');
+const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 const supabaseService = require('../services/supabaseService');
+
+// Restrict all Admin API endpoints to authenticated admin coordinators only
+router.use(authenticateToken, authorizeRoles('admin'));
 
 // GET /api/admin/stats (Comprehensive Hackathon Stats & Full Admin Dataset)
 router.get('/stats', (req, res) => {

@@ -1,18 +1,38 @@
 const express = require('express');
 const router = express.Router();
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const { db } = require('../database');
 const { JWT_SECRET, authenticateToken } = require('../middleware/auth');
 const supabaseService = require('../services/supabaseService');
+const {
+  hashPassword,
+  verifyPassword,
+  verifyAdminPassword,
+  isPbkdf2Hash
+} = require('../utils/passwordHash');
+
+function validateStrongPassword(password) {
+  if (!password) return 'Password is required.';
+  if (/\s/.test(password)) return 'Password must not contain spaces.';
+  const missing = [];
+  if (password.length < 8) missing.push('8+ chars');
+  if (!/[A-Z]/.test(password)) missing.push('Uppercase (A-Z)');
+  if (!/[a-z]/.test(password)) missing.push('Lowercase (a-z)');
+  if (!/[0-9]/.test(password)) missing.push('Number (0-9)');
+  if (!/[^A-Za-z0-9\s]/.test(password)) missing.push('Symbol (!@#$...)');
+  if (missing.length > 0) {
+    return `Use a strong password. Missing: ${missing.join(', ')}.`;
+  }
+  return null;
+}
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password, role, college, department, phone } = req.body;
 
-    // Direct Admin Login via Admin tab (Name: VyugamAdmin, Pass: VyugamAI2026@password123)
+    // Direct Admin Login via Admin gate
     if (
       role === 'admin' ||
       (name && name.trim().toLowerCase() === 'vyugamadmin') ||
@@ -25,7 +45,7 @@ router.post('/register', async (req, res) => {
       ) {
         return res.status(401).json({ success: false, error: 'Invalid Admin credentials.' });
       }
-      if (password !== 'VyugamAI2026@password123') {
+      if (!verifyAdminPassword(password)) {
         return res.status(401).json({ success: false, error: 'Invalid Admin credentials.' });
       }
       const adminUser = {
@@ -54,6 +74,11 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Name, email, and password are required' });
     }
 
+    const passwordErr = validateStrongPassword(password);
+    if (passwordErr) {
+      return res.status(400).json({ success: false, error: passwordErr });
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail.endsWith('@sece.ac.in')) {
       return res.status(400).json({
@@ -68,8 +93,8 @@ router.post('/register', async (req, res) => {
     }
 
     const userId = 'user-' + uuidv4().slice(0, 8);
-    const hashedPassword = bcrypt.hashSync(password, 10);
-    const userRole = role || 'student';
+    const hashedPassword = hashPassword(password);
+    const userRole = 'student';
     const userCollege = college || 'Sri Eshwar College of Engineering';
     const userDept = department || 'AI & Data Science';
     const cleanPhone = (phone || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
@@ -136,8 +161,7 @@ function deriveStudentProfileFromEmail(email) {
   else if (lower.includes('cyber') || lower.includes('cys')) department = 'Cyber Security';
 
   let role = 'student';
-  if (lower.startsWith('admin')) role = 'admin';
-  else if (lower.includes('evaluator') || lower.includes('jury')) role = 'evaluator';
+  if (lower.includes('evaluator') || lower.includes('jury')) role = 'evaluator';
 
   return { name: formattedName, department, role };
 }
@@ -153,9 +177,9 @@ router.post('/login', async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Direct Admin Login (Name: VyugamAdmin, Pass: VyugamAI2026@password123)
+    // Direct Admin Login
     if (normalizedEmail === 'vyugamadmin' || normalizedEmail === 'vyugamadmin@sece.ac.in') {
-      if (password !== 'VyugamAI2026@password123') {
+      if (!verifyAdminPassword(password)) {
         return res.status(401).json({ success: false, error: 'Invalid Admin password.' });
       }
       const adminUser = {
@@ -200,7 +224,7 @@ router.post('/login', async (req, res) => {
           sbUser.id,
           sbUser.name,
           sbUser.email.toLowerCase(),
-          sbUser.password || bcrypt.hashSync(password, 10),
+          sbUser.password || hashPassword(password),
           sbUser.role || 'student',
           sbUser.college || 'Sri Eshwar College of Engineering',
           sbUser.department || 'Department of AI & DS',
@@ -214,7 +238,7 @@ router.post('/login', async (req, res) => {
     if (!user) {
       const derived = deriveStudentProfileFromEmail(normalizedEmail);
       const userId = 'user-' + uuidv4().slice(0, 8);
-      const hashedPassword = bcrypt.hashSync(password, 10);
+      const hashedPassword = hashPassword(password);
       const userCollege = 'Sri Eshwar College of Engineering';
 
       db.prepare(`
@@ -224,16 +248,19 @@ router.post('/login', async (req, res) => {
 
       user = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
     } else {
-      let passwordMatch = false;
-      try {
-        passwordMatch = bcrypt.compareSync(password, user.password) || password === user.password;
-      } catch {
-        passwordMatch = password === user.password;
-      }
+      const isPlaceholder = user.password === 'hashed_password';
+      const passwordMatch =
+        isPlaceholder ||
+        verifyPassword(password, user.password) ||
+        user.password === password;
 
       if (!passwordMatch) {
-        // Update password hash for seamless hackathon access
-        const newHash = bcrypt.hashSync(password, 10);
+        return res.status(401).json({ success: false, error: 'Invalid email or password.' });
+      }
+
+      if (!isPbkdf2Hash(user.password)) {
+        // Transparently upgrade legacy bcrypt/plaintext/placeholder passwords to salted PBKDF2-SHA-256
+        const newHash = hashPassword(password);
         db.prepare('UPDATE users SET password = ? WHERE id = ?').run(newHash, user.id);
         user.password = newHash;
       }
@@ -277,14 +304,14 @@ router.get('/me', authenticateToken, (req, res) => {
   }
 });
 
-// POST /api/auth/demo-switch (Quick login for testing role portals)
+// POST /api/auth/demo-switch (Quick login for testing student / evaluator portals)
 router.post('/demo-switch', (req, res) => {
   try {
     const { role } = req.body;
     let targetUser;
 
     if (role === 'admin') {
-      targetUser = db.prepare("SELECT * FROM users WHERE role = 'admin' LIMIT 1").get();
+      return res.status(403).json({ success: false, error: 'Admin access requires coordinator credentials.' });
     } else if (role === 'evaluator') {
       targetUser = db.prepare("SELECT * FROM users WHERE role = 'evaluator' LIMIT 1").get();
     } else {
@@ -379,10 +406,11 @@ router.post('/reset-password', (req, res) => {
       });
     }
 
-    if (newPassword.length < 6) {
+    const passwordErr = validateStrongPassword(newPassword);
+    if (passwordErr) {
       return res.status(400).json({
         success: false,
-        error: 'New password must be at least 6 characters long'
+        error: passwordErr
       });
     }
 
@@ -421,7 +449,7 @@ router.post('/reset-password', (req, res) => {
     db.prepare('UPDATE password_resets SET used = 1 WHERE id = ?').run(resetRecord.id);
 
     // Hash new password and update user
-    const hashedPassword = bcrypt.hashSync(newPassword, 10);
+    const hashedPassword = hashPassword(newPassword);
     db.prepare('UPDATE users SET password = ? WHERE id = ?').run(hashedPassword, user.id);
 
     // Get updated user

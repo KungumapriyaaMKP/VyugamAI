@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shield, UserCheck, GraduationCap, Sparkles } from 'lucide-react';
+import { UserCheck, GraduationCap, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types';
 
@@ -9,7 +9,6 @@ export const QuickDemoSwitcher: React.FC = () => {
   const roles: { role: UserRole; label: string; icon: any }[] = [
     { role: 'student', label: 'Team Leader', icon: GraduationCap },
     { role: 'evaluator', label: 'Jury / Evaluator', icon: UserCheck },
-    { role: 'admin', label: 'College Admin', icon: Shield },
   ];
 
   return (

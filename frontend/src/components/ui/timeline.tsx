@@ -151,7 +151,7 @@ export default function Timeline({
   mutedTextColor = "var(--color-muted-foreground, #475569)",
   activeColor = "#7e22ce",
   backgroundColor = "var(--color-background, #ffffff)",
-  imageUrl = "/sece_logo/generated-1 (1).png?v=2",
+  imageUrl = "/sece_logo/vyugam-logo.png",
   imageAlt = "Vyugam AI Hackathon Official Logo",
 }: TimelineProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -313,15 +313,15 @@ export default function Timeline({
         {/* Horizontal Moving Canvas Container */}
         <div
           ref={wholeSliderRef}
-          className="flex h-[76vh] items-center gap-8 md:gap-12 px-6 md:px-14 relative w-max"
+          className="flex h-[76vh] items-center gap-6 sm:gap-8 md:gap-12 px-4 sm:px-6 md:px-14 relative w-max"
         >
           {/* Leading Media & Overview Card */}
-          <div className="h-[66vh] w-[28vw] min-w-[300px] max-w-[400px] flex flex-col justify-between p-6 bg-slate-50 border border-slate-200 shadow-sm shrink-0 relative z-10">
+          <div className="h-[64vh] sm:h-[66vh] w-[78vw] sm:w-[28vw] min-w-[260px] max-w-[390px] flex flex-col justify-between p-5 sm:p-6 bg-slate-50 border border-slate-200 shadow-sm shrink-0 relative z-10">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-100 text-[#2e1065] text-xs font-mono font-bold tracking-widest uppercase">
                 {periodLabel}
               </div>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-slate-900 leading-none">
+              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-slate-900 leading-none">
                 {title}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
@@ -333,6 +333,8 @@ export default function Timeline({
               <img
                 src={imageUrl}
                 alt={imageAlt}
+                loading="lazy"
+                decoding="async"
                 draggable={false}
                 className="h-full w-full object-contain"
               />
@@ -340,7 +342,7 @@ export default function Timeline({
           </div>
 
           {/* Milestones Track: contains the center timeline line and the 5 milestones */}
-          <div className="relative flex items-center gap-8 md:gap-12 h-full">
+          <div className="relative flex items-center gap-6 sm:gap-8 md:gap-12 h-full">
             {/* Continuous Center Track Line (Dot sits exactly on this line) */}
             <div
               ref={trackLineRef}
@@ -359,7 +361,7 @@ export default function Timeline({
               return (
                 <div
                   key={item.id}
-                  className="relative h-[66vh] w-[25vw] min-w-[310px] max-w-[370px] shrink-0 z-10"
+                  className="relative h-[64vh] sm:h-[66vh] w-[78vw] sm:w-[25vw] min-w-[260px] max-w-[370px] shrink-0 z-10"
                 >
                   {isTop ? (
                     /* ================= TOP MILESTONE ================= */

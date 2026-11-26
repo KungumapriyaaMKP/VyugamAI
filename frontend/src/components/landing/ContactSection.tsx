@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquare } from 'lucide-react';
+import { Send, CheckCircle, MessageSquare } from 'lucide-react';
 import { apiClient } from '../../api/client';
+import { ScrollReveal } from '../common/ScrollReveal';
 
 export const ContactSection: React.FC = () => {
   const [name, setName] = useState('');
@@ -34,10 +35,10 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 bg-slate-50 border-t border-slate-200 scroll-mt-20">
+    <section id="contact" className="py-20 bg-gradient-to-b from-purple-100/50 via-purple-50/55 to-purple-100/60 backdrop-blur-[2px] border-t border-purple-300/70 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         
-        <div className="text-center max-w-2xl mx-auto space-y-3">
+        <ScrollReveal direction="up" distance={20} duration={650} className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-none bg-purple-100/70 border border-purple-200 text-[#2e1065] text-xs font-bold tracking-wide uppercase">
             <MessageSquare className="w-3.5 h-3.5" />
             <span>CENTRAL HELPDESK</span>
@@ -49,48 +50,13 @@ export const ContactSection: React.FC = () => {
           <p className="text-xs sm:text-sm text-slate-600">
             Have questions regarding team formation, problem statements, or finale accommodation? Reach out to our team.
           </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="max-w-3xl mx-auto">
           
-          {/* Contact Details Card */}
-          <div className="bg-white p-8 rounded-none border border-slate-200 space-y-6 flex flex-col justify-between shadow-2xs">
-            <div className="space-y-4">
-              <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2 font-serif">
-                <MessageSquare className="w-5 h-5 text-[#2e1065]" />
-                <span>Contact Hub Information</span>
-              </h3>
-            </div>
-
-            <div className="space-y-4 text-xs">
-              <div className="flex items-start gap-3 p-4 bg-purple-50/50 border border-purple-100 rounded-none">
-                <MapPin className="w-5 h-5 text-[#2e1065] shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-bold text-slate-900">Sri Eshwar College of Engineering</div>
-                  <div className="text-slate-600 mt-0.5">COIMBATORE - 641 202, Tamil Nadu, India</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 bg-purple-50/50 border border-purple-100 rounded-none">
-                <Phone className="w-5 h-5 text-[#2e1065] shrink-0" />
-                <div>
-                  <div className="font-bold text-slate-900">Helpline Numbers</div>
-                  <div className="text-slate-600 mt-0.5">+91 94899 99999 / +91 98765 43210</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 bg-purple-50/50 border border-purple-100 rounded-none">
-                <Mail className="w-5 h-5 text-[#2e1065] shrink-0" />
-                <div>
-                  <div className="font-bold text-slate-900">Official Support Email</div>
-                  <div className="text-slate-600 mt-0.5">hackathon@sece.ac.in</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Contact Form */}
-          <form onSubmit={handleSubmit} className="bg-white p-8 rounded-none border border-slate-200 space-y-4 shadow-2xs">
+          <ScrollReveal direction="up" delay={80} distance={24} duration={700} className="w-full">
+          <form onSubmit={handleSubmit} className="bg-white/90 backdrop-blur-sm p-5 sm:p-8 rounded-none border border-purple-200/80 space-y-4 shadow-xs w-full">
             <h3 className="text-xl font-bold text-slate-900 mb-2 font-serif">Send Us a Message</h3>
 
             {responseMsg && (
@@ -160,6 +126,7 @@ export const ContactSection: React.FC = () => {
               <span>{isSending ? 'Sending...' : 'Submit Helpdesk Query'}</span>
             </button>
           </form>
+          </ScrollReveal>
 
         </div>
 

@@ -1,19 +1,22 @@
 const { createClient } = require('@supabase/supabase-js');
 const dotenv = require('dotenv');
+const path = require('path');
 
+// Load backend/.env explicitly (works whether launched from root or backend/)
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config();
 
 const SUPABASE_URL =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
   process.env.SUPABASE_URL ||
-  'https://juxfdgsyhpmyujxghqgb.supabase.co';
+  'https://hkdbxkoydrclzzhjmumc.supabase.co';
 
 const SUPABASE_KEY =
   process.env.SUPABASE_SECRET_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   process.env.SUPABASE_PUBLISHABLE_KEY ||
   process.env.SUPABASE_ANON_KEY ||
-  'sb_publishable_L2pj3nH6QSRKJbxUP3_r_w_S1VRmnLv';
+  'sb_publishable_YLPx_iIS-IFxqbpF2cYMDA_T8GdjuWG';
 
 let supabase = null;
 

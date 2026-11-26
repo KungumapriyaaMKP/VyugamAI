@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Users, Sparkles, AlertCircle, LogIn, CheckCircle2 } from 'lucide-react';
+import { X, Users, AlertCircle, LogIn, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../api/client';
 
@@ -10,7 +10,7 @@ interface CreateTeamModalProps {
 }
 
 export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClose, onSuccess }) => {
-  const { user, switchDemoRole } = useAuth();
+  const { user } = useAuth();
   const [teamName, setTeamName] = useState('');
   const [college] = useState(user?.college || 'Sri Eshwar College of Engineering');
   const [track, setTrack] = useState('Software');
@@ -28,15 +28,6 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
 
   const handleMemberChange = (idx: number, field: string, value: string) => {
     setMembers(prev => prev.map((m, i) => i === idx ? { ...m, [field]: value } : m));
-  };
-
-  const handleQuickDemoLogin = async () => {
-    try {
-      setError(null);
-      await switchDemoRole('student');
-    } catch {
-      setError('Failed to switch to student demo account.');
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -87,16 +78,28 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
       setIsSubmitting(true);
       setError(null);
 
+      let savedPsId: string | null = null;
+      try {
+        const savedPsRaw = localStorage.getItem('vyugam_selected_ps');
+        if (savedPsRaw) {
+          const parsedPs = JSON.parse(savedPsRaw);
+          if (parsedPs?.id) savedPsId = parsedPs.id;
+        }
+      } catch {
+        // ignore
+      }
+
       const res = await apiClient.post('/teams/create', {
         name: teamName.trim(),
         college,
         track,
+        problem_statement_id: savedPsId,
         members: members.map(m => ({
           name: m.name.trim(),
           email: m.email.trim().toLowerCase(),
           role_in_team: m.role_in_team,
           gender: m.gender,
-          college_id_no: m.college_id_no.trim() || 'SECE-MEM',
+          college_id_no: m.college_id_no.trim() || '24AD001',
           year_of_study: m.year_of_study
         }))
       });
@@ -168,15 +171,6 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                 <LogIn className="w-4 h-4" />
                 <span>Go to Student Login</span>
               </button>
-
-              <button
-                type="button"
-                onClick={handleQuickDemoLogin}
-                className="w-full sm:w-auto px-5 py-2.5 bg-purple-50 hover:bg-purple-100 text-[#2e1065] border border-purple-200 text-xs font-mono font-bold uppercase tracking-wider rounded-none cursor-pointer flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Quick Demo Login (Arjun Vikram)</span>
-              </button>
             </div>
           </div>
         ) : (
@@ -220,7 +214,6 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
             {/* Team Leader Badge */}
             <div className="p-3.5 bg-purple-50 border border-purple-200 rounded-none flex items-center justify-between text-slate-900">
               <div className="flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-[#2e1065] shrink-0" />
                 <span className="font-medium text-xs">
                   Team Leader (1 of 4): <strong className="text-[#2e1065] font-bold">{user?.name}</strong>{' '}
                   <span className="text-slate-600">({user?.email})</span>

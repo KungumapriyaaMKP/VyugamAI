@@ -4,7 +4,7 @@ import { ScrollReveal } from '../common/ScrollReveal';
 
 export const ProcessFlowSection: React.FC = () => {
   return (
-    <section id="timeline" className="bg-white border-t border-slate-200 relative scroll-mt-20">
+    <section id="timeline" className="bg-gradient-to-b from-white/55 via-purple-50/50 to-purple-100/45 backdrop-blur-[2px] border-t border-purple-300/70 relative scroll-mt-20">
       <span id="process" className="absolute -top-20" />
 
       {/* Lead-in Header */}
@@ -26,9 +26,9 @@ export const ProcessFlowSection: React.FC = () => {
         textColor="#0f172a"
         mutedTextColor="#64748b"
         activeColor="#7e22ce"
-        backgroundColor="#ffffff"
-        imageUrl="/sece_logo/generated-1 (1).png?v=2"
-        imageAlt="Vyugam AI 2026 Official Logo"
+        backgroundColor="rgba(250, 245, 255, 0.56)"
+        imageUrl="/sece_logo/vyugam-logo.png"
+        imageAlt="Vyugam AI Official Logo"
         duration={1.2}
       />
     </section>

@@ -8,7 +8,7 @@ export const AboutSection: React.FC = () => {
   };
 
   return (
-    <section id="about" className="py-16 sm:py-20 bg-white/70 backdrop-blur-[2px] border-y border-slate-200/80 relative scroll-mt-20">
+    <section id="about" className="py-16 sm:py-20 bg-gradient-to-b from-white/55 via-purple-50/50 to-white/55 backdrop-blur-[2px] border-y border-purple-300/70 relative scroll-mt-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         
         {/* Header Style */}
@@ -36,10 +36,10 @@ export const AboutSection: React.FC = () => {
       </div>
 
       {/* Floating Scroll to Top Button */}
-      <div className="absolute bottom-6 right-6">
+      <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6">
         <button
           onClick={scrollToTop}
-          className="w-10 h-10 rounded-none bg-[#2e1065] hover:bg-purple-900 text-white flex items-center justify-center transition-all shadow-md cursor-pointer"
+          className="w-9 h-9 sm:w-10 sm:h-10 rounded-none bg-[#2e1065] hover:bg-purple-900 text-white flex items-center justify-center transition-all shadow-md cursor-pointer"
           title="Scroll to top"
         >
           <ChevronUp className="w-5 h-5" />

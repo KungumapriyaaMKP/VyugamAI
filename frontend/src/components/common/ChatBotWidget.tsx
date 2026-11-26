@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Bot, X, Send, RotateCcw } from 'lucide-react';
+import { PROBLEMS_RELEASED } from '../../config/hackathon';
 
 interface Message {
   id: string;
@@ -22,7 +23,7 @@ const INITIAL_MESSAGES: Message[] = [
   {
     id: '1',
     sender: 'bot',
-    text: '👋 Hello! Welcome to VyugamAI 2026. How can we help you explore problem statements or register your team?',
+    text: '👋 Hello! Welcome to VyugamAI 2027. How can we help you explore problem statements or register your team?',
     time: 'Just now',
   },
 ];
@@ -62,8 +63,18 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
     const q = query.toLowerCase().trim();
 
     if (q.includes('problem') || q.includes('track') || q.includes('statement') || q.includes('theme') || q.includes('topic')) {
+      if (!PROBLEMS_RELEASED) {
+        return {
+          text: '🔒 VyugamAI 2027 Problem Statements are opening soon!\n\nOur panel is finalizing curated AI, Software, and Hardware challenges across cutting-edge tracks. Meanwhile, form and register your 4-member team in the Team Portal so you are ready when they unlock!',
+          action: {
+            type: 'tab',
+            label: 'Check Problem Statements Status →',
+            payload: 'problems',
+          },
+        };
+      }
       return {
-        text: 'VyugamAI 2026 features real-world problem statements across 6 cutting-edge innovation sectors:\n\n• Generative AI & Autonomous Agents\n• Healthcare & Biotech Diagnostics\n• Smart City, IoT & Clean Energy\n• FinTech, Fraud Detection & Web3\n• AgriTech & Sustainable Ecosystems\n• Open Innovation & Social Good\n\nClick below to browse all problem statements, filter by domain, and download full problem briefs!',
+        text: 'VyugamAI 2027 features real-world problem statements across 9 official innovation sectors:\n\n• Industry & Smart City\n• Healthcare & Agriculture\n• Automobile, Robotics & Drones\n• FinTech, EdTech & IoT\n\nClick below to browse all problem statements, filter by domain, and download full problem briefs!',
         action: {
           type: 'tab',
           label: 'View Problem Statements →',
@@ -74,7 +85,7 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
 
     if (q.includes('register') || q.includes('sign up') || q.includes('join') || q.includes('participate') || q.includes('apply')) {
       return {
-        text: 'Registration for VyugamAI 2026 is completely FREE!\n\n1. The Team Leader registers using their college email address (@sece.ac.in for SECE participants).\n2. Create your team name and add exactly 3 team members (team of 4 students total).\n3. Choose your chosen Problem Statement and submit your preliminary abstract/PPT.\n\nReady to get started?',
+        text: 'Registration for VyugamAI 2027 is completely FREE!\n\n1. The Team Leader registers using their college email address (@sece.ac.in for SECE participants).\n2. Create your team name and add exactly 3 team members (team of 4 students total).\n3. Choose your chosen Problem Statement and submit your preliminary abstract/PPT.\n\nReady to get started?',
         action: {
           type: 'auth',
           label: 'Register Now →',
@@ -85,7 +96,7 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
 
     if (q.includes('date') || q.includes('schedule') || q.includes('timeline') || q.includes('when') || q.includes('deadline')) {
       return {
-        text: '📅 VyugamAI 2026 Key Timeline:\n\n• Phase 1: Team Registration & Idea Abstract Submission\n• Phase 2: Preliminary Jury Evaluation & Shortlisting Announcement\n• Phase 3: Grand 24-Hour Offline Hackathon Finale at Sri Eshwar College of Engineering Campus!\n\nCheck out the full interactive timeline on the Process page.',
+        text: '📅 VyugamAI 2027 Key Timeline:\n\n• Phase 1: Team Registration & Idea Abstract Submission\n• Phase 2: Preliminary Jury Evaluation & Shortlisting Announcement\n• Phase 3: Grand 24-Hour Offline Hackathon Finale at Sri Eshwar College of Engineering Campus!\n\nCheck out the full interactive timeline on the Process page.',
         action: {
           type: 'tab',
           label: 'View Full Timeline →',
@@ -118,7 +129,7 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
 
     if (q.includes('college') || q.includes('eshwar') || q.includes('sece') || q.includes('where') || q.includes('venue') || q.includes('location')) {
       return {
-        text: '🏫 Venue & Host Institution:\n\nVyugamAI 2026 is proudly organized by the Department of Artificial Intelligence & Data Science at Sri Eshwar College of Engineering (SECE), Kinathukadavu, Coimbatore, Tamil Nadu.\n\nOur campus features state-of-the-art AI labs, high-speed networking, and mentorship spaces.',
+        text: '🏫 Venue & Host Institution:\n\nVyugamAI 2027 is proudly organized by the Department of Artificial Intelligence & Data Science at Sri Eshwar College of Engineering (SECE), Kinathukadavu, Coimbatore, Tamil Nadu.\n\nOur campus features state-of-the-art AI labs, high-speed networking, and mentorship spaces.',
         action: {
           type: 'tab',
           label: 'About Sri Eshwar AI & DS →',
@@ -145,7 +156,7 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
     }
 
     return {
-      text: `Thanks for asking! VyugamAI 2026 is organized by the Department of AI & DS at Sri Eshwar College of Engineering.\n\nFor more specific assistance, you can explore the problem statements, read the FAQs, or contact the coordination team.`,
+      text: `Thanks for asking! VyugamAI 2027 is organized by the Department of AI & DS at Sri Eshwar College of Engineering.\n\nFor more specific assistance, you can explore the problem statements, read the FAQs, or contact the coordination team.`,
       action: {
         type: 'tab',
         label: 'View FAQ Section →',
@@ -195,10 +206,10 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-auto">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end pointer-events-auto">
       {/* Interactive Chat Window */}
       {isOpen && (
-        <div className="mb-3 w-[92vw] sm:w-[380px] max-w-[420px] bg-white border border-slate-200/90 shadow-2xl rounded-none flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200 h-[520px] max-h-[80vh]">
+        <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[380px] max-w-[420px] bg-white border border-slate-200/90 shadow-2xl rounded-none flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200 h-[460px] sm:h-[520px] max-h-[75dvh] sm:max-h-[80vh]">
           {/* Header */}
           <div className="bg-[#2e1065] text-white px-4 py-3.5 flex items-center justify-between border-b border-purple-900/30">
             <div className="flex items-center gap-2.5">
@@ -322,7 +333,7 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask anything about VyugamAI 2026..."
+              placeholder="Ask anything about VyugamAI 2027..."
               className="flex-1 text-xs px-3 py-2 border border-slate-200 focus:border-[#2e1065] focus:outline-none bg-slate-50/50 text-slate-800 rounded-none placeholder:text-slate-400"
             />
             <button

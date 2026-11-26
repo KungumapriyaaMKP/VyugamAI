@@ -37,8 +37,8 @@ export default function TimelineDemo(props: Partial<typeof settings>) {
         textColor={s.textColor}
         mutedTextColor={s.mutedTextColor}
         activeColor={s.activeColor}
-        imageUrl="/sece_logo/generated-1 (1).png"
-        imageAlt="Vyugam AI 2026 Official Logo"
+        imageUrl="/sece_logo/vyugam-logo.png"
+        imageAlt="Vyugam AI Official Logo"
         duration={s.duration}
       />
 

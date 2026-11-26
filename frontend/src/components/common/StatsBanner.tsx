@@ -10,9 +10,9 @@ export const StatsBanner: React.FC = () => {
     totalTeams: 0,
     totalSubmissions: 0,
     totalStudents: 0,
-    totalProblemStatements: 8,
-    prizePool: '50000',
-    collegesParticipating: '1'
+    totalProblemStatements: 0,
+    prizePool: '0',
+    collegesParticipating: '0'
   });
 
   useEffect(() => {
@@ -29,9 +29,9 @@ export const StatsBanner: React.FC = () => {
     { 
       label: 'STUDENT INNOVATORS', 
       sub: 'SECE Engineering Participants',
-      target: stats.totalStudents > 0 ? stats.totalStudents : 150,
+      target: Number(stats.totalStudents) || 0,
       prefix: '',
-      suffix: '+',
+      suffix: Number(stats.totalStudents) > 0 ? '+' : '',
       icon: Users,
       iconColor: 'text-violet-600',
       iconBg: 'bg-violet-50 border-violet-100/80',
@@ -41,9 +41,9 @@ export const StatsBanner: React.FC = () => {
     { 
       label: 'REGISTERED TEAMS', 
       sub: 'Multi-Disciplinary Squads',
-      target: stats.totalTeams > 0 ? stats.totalTeams : 40,
+      target: Number(stats.totalTeams) || 0,
       prefix: '',
-      suffix: '+',
+      suffix: Number(stats.totalTeams) > 0 ? '+' : '',
       icon: FolderKanban,
       iconColor: 'text-indigo-600',
       iconBg: 'bg-indigo-50 border-indigo-100/80',
@@ -52,8 +52,8 @@ export const StatsBanner: React.FC = () => {
     },
     { 
       label: 'PROBLEM TRACKS', 
-      sub: 'Curated AI & Hardware Challenges',
-      target: stats.totalProblemStatements > 0 ? stats.totalProblemStatements : 8,
+      sub: 'Software & Hardware Challenges',
+      target: Number(stats.totalProblemStatements) || 0,
       prefix: '',
       suffix: '',
       icon: Cpu,
@@ -65,7 +65,7 @@ export const StatsBanner: React.FC = () => {
     { 
       label: 'TOTAL PRIZE POOL', 
       sub: 'Grand Finale Awards & Seed Grants',
-      target: Number(stats.prizePool) > 0 ? Number(stats.prizePool) : 50000,
+      target: Number(stats.prizePool) || 0,
       prefix: '₹',
       suffix: '',
       icon: Trophy,
@@ -77,7 +77,7 @@ export const StatsBanner: React.FC = () => {
   ];
 
   return (
-    <section className="py-10 bg-gradient-to-b from-white via-purple-50/20 to-white border-y border-purple-100/80 relative overflow-hidden">
+    <section className="py-10 bg-gradient-to-b from-purple-50/55 via-white/50 to-purple-100/50 backdrop-blur-[2px] border-y border-purple-300/70 relative overflow-hidden">
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(#9333ea_0.5px,transparent_0.5px)] opacity-[0.06] [background-size:16px_16px] pointer-events-none" />
 

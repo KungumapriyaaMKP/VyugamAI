@@ -3,12 +3,13 @@ import { Users, FileText, Plus } from 'lucide-react';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { PencilLoader } from '../ui/loader-1';
+import { PROBLEMS_RELEASED } from '../../config/hackathon';
 import type { Team } from '../../types';
 import { CreateTeamModal } from './CreateTeamModal';
 import { IdeaSubmissionForm } from './IdeaSubmissionForm';
 
 export const StudentDashboard: React.FC = () => {
-  const { user, switchDemoRole } = useAuth();
+  const { user } = useAuth();
   const [teamData, setTeamData] = useState<Team | null>(null);
   const [hasTeam, setHasTeam] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -118,15 +119,6 @@ export const StudentDashboard: React.FC = () => {
             >
               Sign In with SECE Mail
             </button>
-            <button
-              onClick={async () => {
-                await switchDemoRole('student');
-                fetchTeam();
-              }}
-              className="w-full sm:w-auto px-6 py-3 bg-purple-50 hover:bg-purple-100 text-[#2e1065] border border-purple-200 font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
-            >
-              Quick Demo Login (Arjun Vikram)
-            </button>
           </div>
         </div>
       </div>
@@ -214,22 +206,33 @@ export const StudentDashboard: React.FC = () => {
             window.location.hash = '#problems';
           }}
           className="bg-slate-50 hover:bg-blue-50/50 p-4 rounded-2xl border border-slate-200 hover:border-blue-300 max-w-md w-full relative z-10 cursor-pointer transition-all group"
-          title="Click to browse or change Problem Statement"
+          title={PROBLEMS_RELEASED ? 'Click to browse or change Problem Statement' : 'Problem statements will open soon'}
         >
           <div className="text-[11px] uppercase font-bold text-slate-500 mb-1 flex items-center justify-between">
             <span>Selected Problem Statement</span>
-            <span className={`font-mono font-bold px-2 py-0.5 rounded ${teamData?.problem_statement_id ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'text-[#1755a7]'}`}>
-              {teamData?.problem_statement_id || 'Select PS →'}
+            <span
+              className={`font-mono font-bold px-2 py-0.5 rounded ${
+                teamData?.problem_statement_id
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : !PROBLEMS_RELEASED
+                  ? 'bg-purple-50 text-[#2e1065] border border-purple-200'
+                  : 'text-[#1755a7]'
+              }`}
+            >
+              {teamData?.problem_statement_id || (PROBLEMS_RELEASED ? 'Select PS →' : 'Opening Soon')}
             </span>
           </div>
           <p className="text-xs font-semibold text-slate-800 group-hover:text-[#1755a7] truncate transition-colors">
-            {teamData?.problem_title || 'No problem statement selected yet. Click here to lock one.'}
+            {teamData?.problem_title ||
+              (PROBLEMS_RELEASED
+                ? 'No problem statement selected yet. Click here to lock one.'
+                : 'Problem statements will open soon. Complete your team roster meanwhile.')}
           </p>
         </div>
       </div>
 
       {/* Sub Tabs */}
-      <div className="flex items-center gap-3 border-b border-slate-200 pb-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 border-b border-slate-200 pb-2">
         <button
           onClick={() => setActiveSubTab('roster')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${

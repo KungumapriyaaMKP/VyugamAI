@@ -1,5 +1,13 @@
 import axios from 'axios';
 import { supabase } from './supabaseClient';
+import { validateStrongPassword } from '../utils/passwordValidation';
+import {
+  hashPassword,
+  verifyPasswordHash,
+  verifyAdminPasswordClient,
+  isPbkdf2Hash,
+  isLegacyBcryptHash,
+} from '../utils/passwordHash';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -70,131 +78,313 @@ function deriveProfileFromEmail(email: string) {
   else if (lower.includes('ece')) department = 'Electronics & Communication';
   else if (lower.includes('cyber') || lower.includes('cys')) department = 'Cyber Security';
 
-  let role: 'student' | 'evaluator' | 'admin' = 'student';
-  if (lower.startsWith('admin')) role = 'admin';
-  else if (lower.includes('evaluator') || lower.includes('jury')) role = 'evaluator';
+  let role: 'student' | 'evaluator' = 'student';
+  if (lower.includes('evaluator') || lower.includes('jury')) role = 'evaluator';
 
   return { name: formattedName, department, role };
 }
 
 const FALLBACK_PROBLEMS = [
+  // ==================== 10 SOFTWARE PROBLEM STATEMENTS (SIH 2026) ====================
   {
-    id: 'VYUGAM-001',
-    title: 'AI Driven Autonomous Campus Energy Optimization System',
-    category: 'AI & Machine Learning',
+    id: 'SIH26261',
+    title: 'AI-Powered Application Validation, Document Authentication and Regulatory Compliance Verification',
+    category: 'Smart Automation',
     domain_bucket: 'Software',
-    organization: 'Ministry of Education: Renewable Energy Wing',
+    organization: 'AICTE (Regulation Bureau, Ministry of Education)',
     description:
-      'Develop an intelligent machine learning algorithm to predict campus electricity load based on timetable, weather, and occupancy sensors, optimizing solar inverter switching and reducing HVAC power consumption by up to 30%.',
+      'Develop an AI-powered platform integrated with the AICTE portal to validate institutional applications and supporting documents against regulatory checklists, detect potential document alterations or anomalies using OCR and computer vision, and verify records through issuing-authority APIs, QR codes, and digital signatures.',
     desired_outcome:
-      'Interactive dashboard with real time sensor telemetry ingestion, predictive load graph, automated relay switching commands, and dynamic cost analytics.',
+      'Functional prototype with OCR-based document classification and extraction, cross-document anomaly and forgery flagging, issuing-authority verification workflow, infrastructure compliance assistance, and an audit-ready regulatory dashboard.',
     complexity: 'Hard',
-    dataset_url: 'https://github.com/vyugam-ai/campus-energy-dataset',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
     submissions_count: 1,
     is_active: 1,
   },
   {
-    id: 'VYUGAM-002',
-    title: 'Deepfake Video Detection and Forensics for Academic Verification',
-    category: 'Cybersecurity',
+    id: 'SIH26251',
+    title: 'Indian Army - Predictive Logistics & Forward Supply Chain',
+    category: 'Transportation & Logistics',
     domain_bucket: 'Software',
-    organization: 'Department of Computer Science and Security',
+    organization: 'Ministry of Defence (MoD) - Defence Services Staff College',
     description:
-      'Build a multi modal deep neural network to detect generative deepfake media in student identity submissions, remote exams, and official certificates using spatial temporal facial inconsistency analysis.',
+      'Build an integrated predictive logistics management system to ensure assured and timely logistics support to forward formations across geographically dispersed and operationally challenging terrain by unifying demand forecasting, inventory levels, transport capacity, and weather/terrain streams.',
     desired_outcome:
-      'RESTful API and web app that outputs confidence score, heatmap of tampered frames, and downloadable PDF forensic report.',
+      'AI/ML-based demand forecasting engine, GIS-enabled route and logistics planner, IoT-compatible inventory tracking dashboard, and real-time supply chain optimization alerts for forward formations.',
     complexity: 'Hard',
-    dataset_url: 'https://github.com/vyugam-ai/deepfake-forensics-data',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
     submissions_count: 0,
     is_active: 1,
   },
   {
-    id: 'VYUGAM-003',
-    title: 'Smart Health Monitoring Wearable with On Device Edge ML',
-    category: 'IoT & Robotics',
-    domain_bucket: 'Both',
-    organization: 'Vyugam Healthcare & Bio-Engineering Cell',
-    description:
-      'Design a low cost wearable patch with microcontrollers running tinyML models to detect early cardiac arrhythmia and hypoxia in real time without continuous internet connection.',
-    desired_outcome:
-      'Hardware schematic, embedded C firmware, Bluetooth low energy mobile app, and cloud sync protocol.',
-    complexity: 'Medium',
-    dataset_url: 'https://github.com/vyugam-ai/ecg-arrhythmia-signals',
-    submissions_count: 0,
-    is_active: 1,
-  },
-  {
-    id: 'VYUGAM-004',
-    title: 'Blockchain Based Decentralized Academic Credentials & Verification',
-    category: 'Blockchain & FinTech',
+    id: 'SIH26247',
+    title: 'AI-Enabled Drone & Counter-Drone Threat Simulation Trainer',
+    category: 'Robotics and Drones',
     domain_bucket: 'Software',
-    organization: 'Vyugam Registrar & Academic Council',
+    organization: 'Ministry of Defence (MoD) - Defence Services Staff College',
     description:
-      'Implement a zero knowledge proof enabled Ethereum smart contract framework to issue tamper proof digital degrees and mark sheets, allowing instant verification by employers worldwide.',
+      'Develop a software-based simulation platform to train personnel in recognizing, classifying, and responding to commercial and military-grade drone and swarm threats across varied realistic scenarios including day/night operations, degraded sensors, and urban/rural terrain.',
     desired_outcome:
-      'Deployed smart contracts, issuer portal, student wallet interface, and one click employer verification QR system.',
-    complexity: 'Medium',
-    dataset_url: 'https://github.com/vyugam-ai/zk-credentials-contracts',
-    submissions_count: 0,
-    is_active: 1,
-  },
-  {
-    id: 'VYUGAM-005',
-    title: 'Adaptive AI Tutor for Multilingual Regional Language Education',
-    category: 'EdTech & Social Innovation',
-    domain_bucket: 'Software',
-    organization: 'National Language Mission & Vyugam AI Lab',
-    description:
-      'Construct a voice enabled adaptive tutoring assistant in Tamil, Hindi, Telugu, and English that converts STEM curriculum into interactive conversational modules for rural students.',
-    desired_outcome:
-      'Web and mobile app with voice input, real time audio synthesis, gamified quiz generation, and offline caching support.',
-    complexity: 'Easy',
-    dataset_url: 'https://github.com/vyugam-ai/indic-stem-corpus',
-    submissions_count: 0,
-    is_active: 1,
-  },
-  {
-    id: 'VYUGAM-006',
-    title: 'Real Time Traffic Flow Management and Emergency Vehicle Prioritization',
-    category: 'Smart Healthcare',
-    domain_bucket: 'Both',
-    organization: 'Smart City Cell & Municipal Transport',
-    description:
-      'Create an intelligent computer vision pipeline utilizing existing CCTV camera feeds to dynamically control green signal durations and carve out emergency corridors for ambulances.',
-    desired_outcome:
-      'YOLOv8 vehicle tracking pipeline, dynamic signal controller simulator, and ambulance routing mobile app.',
+      'Desktop or VR-capable simulator with scripted and procedurally generated single-drone and swarm attack scenarios, decision-tree scoring on detection time and engagement accuracy, and an After-Action Review (AAR) analytics dashboard.',
     complexity: 'Hard',
-    dataset_url: 'https://github.com/vyugam-ai/traffic-cctv-dataset',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
     submissions_count: 0,
     is_active: 1,
   },
   {
-    id: 'VYUGAM-007',
-    title: 'Automated Code Vulnerability Repair with Large Language Models',
-    category: 'AI & Machine Learning',
+    id: 'SIH26237',
+    title: 'Cryptographic Attribution and Immutable Decryption Provenance for Multi-Recipient Encrypted Document Distribution',
+    category: 'Blockchain & Cybersecurity',
     domain_bucket: 'Software',
-    organization: 'Vyugam Cyber Defense Lab',
+    organization: 'Ministry of Defence - Indian Navy (WESEE)',
     description:
-      'Develop a specialized coding assistant LLM agent that scans source repositories for OWASP Top 10 security bugs, generates patch diffs, and writes automated regression unit tests.',
+      'Build an offline, air-gapped document distribution system that embeds a unique, invisible forensic watermark at the moment of decryption specific to each recipient session and binds the decryption event to the recipient identity using NIST post-quantum digital signatures on an immutable ledger.',
     desired_outcome:
-      'VS Code plugin and CLI tool with automated pull request creation and patch verification engine.',
+      'Air-gapped encryption/decryption suite with dynamic session-bound invisible watermarking, post-quantum cryptographic signing, immutable DLT/blockchain audit log, and a forensic extractor that identifies the exact leaked recipient copy.',
     complexity: 'Hard',
-    dataset_url: 'https://github.com/vyugam-ai/security-patches-benchmark',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
     submissions_count: 0,
     is_active: 1,
   },
   {
-    id: 'VYUGAM-008',
-    title: 'Precision Agriculture Soil Moisture & Crop Disease Detection Drone System',
-    category: 'Clean Energy & Sustainability',
-    domain_bucket: 'Both',
-    organization: 'AgriTech Innovation Center',
+    id: 'SIH26227',
+    title: 'Semantic Retrieval and Multi-Temporal Change Analysis of Satellite Imagery',
+    category: 'Space Technology',
+    domain_bucket: 'Software',
+    organization: 'Ministry of Defence (MoD) - Indian Army (DGIS)',
     description:
-      'Combine multispectral aerial camera imagery with IoT soil sensors to deliver micro level irrigation maps and early fungal infection alerts to local farmers via SMS.',
+      'Create an on-premises Earth-observation intelligence system that makes multi-temporal, multi-spectral satellite imagery archives queryable by natural-language semantic content, image-to-image similarity, and meaningful temporal change while suppressing seasonal and atmospheric false alarms.',
     desired_outcome:
-      'Drone ground control software, plant disease computer vision classifier, and low bandwidth SMS alert server.',
+      'Offline-capable geospatial retrieval and change-detection platform supporting GeoTIFF/COG ingestion, natural-language & visual similarity search, multi-temporal change classification with false-alarm suppression, and an analyst provenance workflow.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26189',
+    title: 'AI-Powered Criminal Network Analysis System',
+    category: 'Blockchain & Cybersecurity',
+    domain_bucket: 'Software',
+    organization: 'Ministry of Home Affairs - National Crime Records Bureau (NCRB)',
+    description:
+      'Develop an AI, NLP, and Graph Analytics platform that ingests fragmented law enforcement data—including FIRs, Call Detail Records (CDRs), financial transactions, and surveillance reports—to automatically extract entities, uncover hidden criminal networks, and identify key kingpins.',
+    desired_outcome:
+      'Multi-source ingestion pipeline, automated NER entity extractor, interactive graph network visualization mapping associates and financial links, centrality-based influencer ranking, and anomaly detection alerts for investigators.',
     complexity: 'Medium',
-    dataset_url: 'https://github.com/vyugam-ai/crop-multispectral-data',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26158',
+    title: 'Single-Pass Drone Video to Accurate 3D Model Generation System',
+    category: 'Robotics and Drones',
+    domain_bucket: 'Software',
+    organization: 'National Technical Research Organisation (NTRO)',
+    description:
+      'Design and develop an AI-enabled photogrammetry and neural reconstruction pipeline capable of generating a georeferenced, metrically accurate, textured 3D model of terrain, buildings, and infrastructure using only a single-pass 1080p/4K drone video stream.',
+    desired_outcome:
+      'Near-real-time 3D reconstruction software that processes single-pass UAV video and GPS/IMU metadata to output textured 3D meshes and point clouds suitable for distance measurement, disaster assessment, and rapid reconnaissance.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26153',
+    title: 'AI-Based Network Attack Forecasting from Network Traffic Data',
+    category: 'Blockchain & Cybersecurity',
+    domain_bucket: 'Software',
+    organization: 'National Technical Research Organisation (NTRO)',
+    description:
+      'Design a proactive cyber-defence prototype using AI World Models (Temporal Transformers, LSTMs, or Graph Neural Networks) that learns evolving network state transition dynamics from NetFlow and PCAP telemetry to forecast multi-step attack progression before compromise.',
+    desired_outcome:
+      'Offline-capable network world model and dashboard that ingests PCAP/flow telemetry, performs K-step forward simulation of infiltration probability, maps predicted trajectories to MITRE ATT&CK stages, and outputs SHAP/attention explainability.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26142',
+    title: 'Deep Learning Based Super Resolution Mapping (SRM) from Medium Resolution Satellite Imageries',
+    category: 'Space Technology',
+    domain_bucket: 'Software',
+    organization: 'National Technical Research Organisation (NTRO)',
+    description:
+      'Develop a generative AI super-resolution framework (using Diffusion Models, GANs, or Vision Transformers) to enhance medium-resolution 10m–30m satellite imagery (such as Sentinel-2) into sub-4m high-resolution geospatial products while preserving spectral and geographic fidelity.',
+    desired_outcome:
+      'Trained super-resolution deep learning pipeline with pre-processing, uncertainty quantification map, spectral consistency validation against high-resolution reference imagery, and analytical utility for urban and crop monitoring.',
+    complexity: 'Medium',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26139',
+    title: 'Hybrid Quantum Machine Learning Platform for Early Disease Detection',
+    category: 'MedTech / BioTech / HealthTech',
+    domain_bucket: 'Software',
+    organization: 'Egreen Quanta',
+    description:
+      'Design and develop a hybrid quantum-classical machine learning software platform integrating classical biomedical feature engineering with Variational Quantum Classifiers (VQC), Quantum Neural Networks (QNN), or QSVMs to detect complex diseases early from high-dimensional clinical and genomic data.',
+    desired_outcome:
+      'Full-stack hybrid QML platform executable on quantum simulators and NISQ hardware, complete with biomedical data ingestion, quantum circuit training, explainability module, and benchmark comparisons against classical ML baselines.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+
+  // ==================== 10 HARDWARE PROBLEM STATEMENTS (SIH 2026) ====================
+  {
+    id: 'SIH26172',
+    title: 'Low Latency and Efficient Voice Activator for Edge Devices',
+    category: 'Smart Automation',
+    domain_bucket: 'Hardware',
+    organization: 'Indian Space Research Organisation (ISRO)',
+    description:
+      'Build an ultra-lightweight, open-source TinyML Keyword Spotting (KWS) system running locally on a low-power microcontroller (<256KB RAM and <10% idle CPU utilization) that detects a custom wake-word and streams subsequent audio with minimal latency to a remote ASR server.',
+    desired_outcome:
+      'Deployable embedded hardware prototype (ESP32 / Raspberry Pi Pico / Cortex-M) running a custom-trained open-source TinyML KWS pipeline with near-zero false activations and sub-millisecond wake-to-stream handover.',
+    complexity: 'Medium',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26050',
+    title: 'High Altitude Performance Optimization and Robust Design of Anti-Drone System',
+    category: 'Robotics and Drones',
+    domain_bucket: 'Hardware',
+    organization: 'Defence Research and Development Organisation (DRDO)',
+    description:
+      'Develop a ruggedized, high-altitude capable anti-drone hardware system engineered to maintain micro-radian pointing, tracking, stabilization, and RF/electro-optical neutralization performance under extreme sub-zero temperatures, low atmospheric pressure, and high wind loads.',
+    desired_outcome:
+      'Environmental-hardened anti-drone hardware prototype with thermal management, adaptive stabilization control algorithms compensating for cable rigidity and wind disturbances, and validated high-altitude component selection.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26026',
+    title: 'Development of Mobile (Quadruped)/Handheld Device/System for Real-Time Detection of Narcotics and Explosives across Indian Railways',
+    category: 'Blockchain & Cybersecurity',
+    domain_bucket: 'Hardware',
+    organization: 'Ministry of Railways (Railway Protection Force)',
+    description:
+      'Develop an AI-enabled ruggedized robotic quadruped and lightweight handheld sensor suite for the Railway Protection Force (RPF) to perform rapid, non-intrusive real-time field detection of narcotics and explosives (RDX, TNT, PETN, synthetic drugs) across platforms, coaches, and underframes.',
+    desired_outcome:
+      'LiDAR-guided autonomous quadruped robot for undercarriage/coach inspection and a portable multi-sensor handheld detector with GPS-tagged encrypted alerting, offline logging, and centralized RPF control room integration.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26058',
+    title: 'Development of a Low-Power, Real-Time Adaptive Software-Defined Sonar Transmitter Payload for Autonomous Underwater Vehicles (AUVs)',
+    category: 'Robotics and Drones',
+    domain_bucket: 'Hardware',
+    organization: 'Ministry of Earth Sciences (MoES) - National Institute of Ocean Technology (NIOT)',
+    description:
+      'Design and prototype a physical Software-Defined Sonar Transmitter payload module using an MCU/DSP/FPGA (STM32, TI DSP, or FPGA) with DMA and custom analog conditioning that dynamically adapts LFM chirp frequency, bandwidth, and pulse duration in real time based on water depth, turbidity, and salinity.',
+    desired_outcome:
+      'Self-contained embedded hardware prototype in an AUV payload enclosure with real-time ADC environmental sensing, DMA-driven DAC waveform synthesis, active/passive analog filtering, and clean FFT spectrogram validation.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26112',
+    title: 'Design and Develop a Modular Autonomous Mobile Robot (AMR) Platform for Smart Warehouse Automation',
+    category: 'Robotics and Drones',
+    domain_bucket: 'Hardware',
+    organization: 'Autodesk',
+    description:
+      'Research, design, and prototype a universal Autonomous Mobile Robot (AMR/AGV) base chassis and interchangeable modular functional attachments (for bin picking, pallet handling, or inventory scanning) optimized for additive manufacturing using Generative Design and Topology Optimization.',
+    desired_outcome:
+      'Complete CAD assembly, structural simulation, and 3D-printed scaled physical prototype of the universal AMR chassis and modular attachment demonstrating high payload-to-weight ratio and rapid tool swapping.',
+    complexity: 'Medium',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26233',
+    title: 'Inline Microbial Contamination Detection Using Hyperspectral Edge Sensors',
+    category: 'Agriculture, FoodTech & Rural Development',
+    domain_bucket: 'Hardware',
+    organization: 'Ministry of Food Processing Industries (MoFPI)',
+    description:
+      'Build an inline, non-destructive Hyperspectral Imaging (HSI) hardware sensor rig positioned over industrial food conveyors that uses NIR/UV illumination and onboard edge AI processors to detect invisible bacterial biofilms and pathogens (Salmonella, Listeria, E. coli) in milliseconds.',
+    desired_outcome:
+      'High-speed optical and hyperspectral edge sensor prototype with NIR/UV lighting array, real-time onboard spectral classification inference, and automated sorting trigger output to isolate contaminated food items.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26244',
+    title: 'AI-Enabled Diagnostic and Sensing Wearables for Skilled Trades (Leak and Hazard Detection)',
+    category: 'Robotics and Drones',
+    domain_bucket: 'Hardware',
+    organization: 'Ministry of Skill Development and Entrepreneurship (MSDE)',
+    description:
+      'Design a low-cost, wearable or handheld multi-sensor diagnostic device for vocational trainees in plumbing, gas-fitting, electrical maintenance, and welding that detects gas/water leaks and unsafe UV/heat/electrical exposure while delivering real-time haptic, audio, and visual cues.',
+    desired_outcome:
+      'Functional wearable/handheld sensing prototype with acoustic, pressure, thermal, and gas sensors, onboard edge hazard classification, trainee session logging, and a trainer companion assessment dashboard.',
+    complexity: 'Medium',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26254',
+    title: 'Development of Indigenous Leak Detection Sensor Systems for Operation & Maintenance of Water Supply Pipelines',
+    category: 'Clean & Green Technology',
+    domain_bucket: 'Hardware',
+    organization: 'Ministry of Jal Shakti (MoJS) - National Jal Jeevan Mission',
+    description:
+      'Develop an affordable, indigenous, energy-efficient IoT sensor network capable of real-time acoustic/pressure-based leak detection and accurate localization across rural and urban water distribution pipelines to minimize non-revenue water loss and contamination ingress.',
+    desired_outcome:
+      'Field-deployable low-power pipeline sensor nodes, edge signal processing firmware for leak pinpointing, LoRaWAN/cellular telemetry unit, and a GIS maintenance monitoring dashboard.',
+    complexity: 'Medium',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26039',
+    title: 'AI-Powered Underground Mine Safety, Monitoring and Rescue System',
+    category: 'Smart Automation',
+    domain_bucket: 'Hardware',
+    organization: 'Government of Jharkhand (Dept. of Higher & Technical Education)',
+    description:
+      'Develop an intelligent, ruggedized underground mine safety and rescue rover/drone equipped with toxic gas sensors, thermal and night-vision cameras, environmental telemetry, and resilient wireless links to detect hazards and locate trapped miners in zero-visibility conditions.',
+    desired_outcome:
+      'Ruggedized rover/drone hardware prototype with multi-gas sensing (CH4, CO, H2S), thermal imaging, obstacle avoidance, AI victim detection, and a surface command-and-control telemetry station.',
+    complexity: 'Hard',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
+    submissions_count: 0,
+    is_active: 1,
+  },
+  {
+    id: 'SIH26004',
+    title: 'AI-Assisted Early Detection System for Osteoarthritis (OA) Risk Markers in North Eastern Region (NER)',
+    category: 'MedTech / BioTech / HealthTech',
+    domain_bucket: 'Hardware',
+    organization: 'Ministry of Development of North Eastern Region (MDoNER)',
+    description:
+      'Create a portable, sensor-assisted AI screening hardware device and offline-first mobile interface for rural health camps in the North Eastern Region to detect early Osteoarthritis (OA) risk markers through gait, posture, and joint movement analysis.',
+    desired_outcome:
+      'Portable wearable/sensor-based joint and gait assessment kit, edge AI risk stratification model, offline-capable multilingual healthcare worker app, and automated digital patient screening report generator.',
+    complexity: 'Medium',
+    dataset_url: 'https://sih.gov.in/sih2026PS',
     submissions_count: 0,
     is_active: 1,
   },
@@ -217,6 +407,26 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
       : config.data || {};
   const params = config.params || {};
 
+  const hasAdminAccess = (): boolean => {
+    try {
+      const token = localStorage.getItem('vyugam_token') || '';
+      const rawUser = localStorage.getItem('vyugam_user');
+      const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+      return parsedUser?.role === 'admin' && token.length > 0;
+    } catch {
+      return false;
+    }
+  };
+
+  if (
+    path.startsWith('/admin') ||
+    ((method === 'post' || method === 'delete') && path.startsWith('/problems'))
+  ) {
+    if (!hasAdminAccess()) {
+      return { status: 403, data: { success: false, error: 'Forbidden: Admin authorization required.' } };
+    }
+  }
+
   // 1. POST /auth/login
   if (method === 'post' && path === '/auth/login') {
     const email = (body.email || '').trim().toLowerCase();
@@ -225,7 +435,7 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
       return { status: 400, data: { success: false, error: 'Username/Email and password are required' } };
     }
     if (email === 'vyugamadmin' || email === 'vyugamadmin@sece.ac.in') {
-      if (password !== 'VyugamAI2026@password123') {
+      if (!(await verifyAdminPasswordClient(password))) {
         return { status: 401, data: { success: false, error: 'Invalid Admin password.' } };
       }
       const adminUser = {
@@ -264,11 +474,12 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
 
     if (!userRecord) {
       const derived = deriveProfileFromEmail(email);
+      const hashedPassword = await hashPassword(password);
       userRecord = {
         id: 'user-' + Math.random().toString(36).substring(2, 10),
         name: derived.name,
         email,
-        password,
+        password: hashedPassword,
         role: derived.role,
         college: 'Sri Eshwar College of Engineering',
         department: derived.department,
@@ -278,6 +489,30 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
         await supabase.from('users').upsert(userRecord);
       } catch {
         // ignore
+      }
+    } else if (userRecord.password) {
+      const stored = String(userRecord.password);
+      if (isPbkdf2Hash(stored)) {
+        const matched = await verifyPasswordHash(password, stored);
+        if (!matched) {
+          return { status: 401, data: { success: false, error: 'Invalid email or password.' } };
+        }
+      } else if (isLegacyBcryptHash(stored)) {
+        return {
+          status: 401,
+          data: { success: false, error: 'Please reset your password to upgrade account security.' },
+        };
+      } else if (stored === 'hashed_password' || stored === password) {
+        // Upgrade legacy plaintext or placeholder row to salted PBKDF2-SHA-256 hash
+        const upgradedHash = await hashPassword(password);
+        userRecord.password = upgradedHash;
+        try {
+          await supabase.from('users').update({ password: upgradedHash }).eq('id', userRecord.id);
+        } catch {
+          // ignore
+        }
+      } else {
+        return { status: 401, data: { success: false, error: 'Invalid email or password.' } };
       }
     }
 
@@ -316,7 +551,7 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
       if (name.toLowerCase() !== 'vyugamadmin' && email !== 'vyugamadmin') {
         return { status: 401, data: { success: false, error: 'Invalid Admin credentials.' } };
       }
-      if (password !== 'VyugamAI2026@password123') {
+      if (!(await verifyAdminPasswordClient(password))) {
         return { status: 401, data: { success: false, error: 'Invalid Admin credentials.' } };
       }
       const adminUser = {
@@ -357,13 +592,34 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
         },
       };
     }
+    const passwordErr = validateStrongPassword(password);
+    if (passwordErr) {
+      return {
+        status: 400,
+        data: { success: false, error: passwordErr },
+      };
+    }
 
+    try {
+      const { data: existing } = await supabase
+        .from('users')
+        .select('id')
+        .ilike('email', email)
+        .maybeSingle();
+      if (existing?.id) {
+        return { status: 400, data: { success: false, error: 'User with this email already exists' } };
+      }
+    } catch {
+      // ignore lookup errors in offline mode
+    }
+
+    const hashedPassword = await hashPassword(password);
     const userRecord = {
       id: 'user-' + Math.random().toString(36).substring(2, 10),
       name,
       email,
-      password,
-      role: body.role || 'student',
+      password: hashedPassword,
+      role: 'student',
       college: body.college || 'Sri Eshwar College of Engineering',
       department: body.department || 'Department of AI & DS',
       phone: cleanPhone,
@@ -400,6 +656,12 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
   // 4. POST /auth/demo-switch
   if (method === 'post' && path === '/auth/demo-switch') {
     const role = body.role || 'student';
+    if (role === 'admin') {
+      return {
+        status: 403,
+        data: { success: false, error: 'Admin access requires coordinator credentials.' },
+      };
+    }
     const demoUsers: Record<string, any> = {
       student: {
         id: 'user-student-01',
@@ -418,15 +680,6 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
         college: 'Sri Eshwar College of Engineering',
         department: 'Department of Computer Science',
         phone: '+91 98765 11223',
-      },
-      admin: {
-        id: 'user-admin-01',
-        name: 'Dr. A. R. Sharma (Hackathon Chair)',
-        email: 'admin@sece.ac.in',
-        role: 'admin',
-        college: 'Sri Eshwar College of Engineering',
-        department: 'AI & Data Science Department',
-        phone: '+91 98765 43210',
       },
     };
     const u = demoUsers[role] || demoUsers.student;
@@ -458,15 +711,63 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
 
   if (method === 'post' && path === '/auth/reset-password') {
     const email = (body.email || '').trim().toLowerCase();
+    const otp = (body.otp || '').trim();
+    const newPassword = body.newPassword || '';
+    const storedOtp = localStorage.getItem(`vyugam_otp_${email}`);
+    if (!otp || (storedOtp && storedOtp !== otp)) {
+      return {
+        status: 400,
+        data: { success: false, error: 'Invalid verification code. Please check your OTP or request a new one.' },
+      };
+    }
+    const resetPasswordErr = validateStrongPassword(newPassword);
+    if (resetPasswordErr) {
+      return {
+        status: 400,
+        data: { success: false, error: resetPasswordErr },
+      };
+    }
+
+    const hashedPassword = await hashPassword(newPassword);
+    localStorage.removeItem(`vyugam_otp_${email}`);
+
     const derived = deriveProfileFromEmail(email);
+    let userRecord: any = null;
+    try {
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('*')
+        .ilike('email', email)
+        .maybeSingle();
+      if (existingUser?.id) {
+        await supabase.from('users').update({ password: hashedPassword }).eq('id', existingUser.id);
+        userRecord = existingUser;
+      } else {
+        const created = {
+          id: 'user-' + Math.random().toString(36).substring(2, 10),
+          name: derived.name,
+          email,
+          password: hashedPassword,
+          role: derived.role,
+          college: 'Sri Eshwar College of Engineering',
+          department: derived.department,
+          phone: '',
+        };
+        await supabase.from('users').upsert(created);
+        userRecord = created;
+      }
+    } catch {
+      // ignore offline error
+    }
+
     const user = {
-      id: 'user-' + Math.random().toString(36).substring(2, 10),
-      name: derived.name,
+      id: userRecord?.id || 'user-' + Math.random().toString(36).substring(2, 10),
+      name: userRecord?.name || derived.name,
       email,
-      role: derived.role,
-      college: 'Sri Eshwar College of Engineering',
-      department: derived.department,
-      phone: '',
+      role: userRecord?.role || derived.role,
+      college: userRecord?.college || 'Sri Eshwar College of Engineering',
+      department: userRecord?.department || derived.department,
+      phone: userRecord?.phone || '',
     };
     return {
       status: 200,
@@ -735,11 +1036,12 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
         if (existingUser?.id) {
           leaderId = existingUser.id;
         } else {
+          const placeholderHash = await hashPassword(crypto.randomUUID());
           await supabase.from('users').upsert({
             id: currentUser.id,
             name: currentUser.name,
             email: currentUser.email,
-            password: 'hashed_password',
+            password: placeholderHash,
             role: currentUser.role || 'student',
             college: teamObj.college,
             department: currentUser.department || 'Department of AI & DS',
@@ -818,7 +1120,7 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
         const subObj = {
           id: subId,
           team_id: team.id,
-          problem_statement_id: team.problem_statement_id || 'VYUGAM-001',
+          problem_statement_id: team.problem_statement_id || 'SIH26261',
           idea_title: body.idea_title,
           executive_summary: body.executive_summary,
           proposed_solution: body.proposed_solution,
@@ -840,17 +1142,54 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
 
   // 12. GET /public/live-stats
   if (method === 'get' && path === '/public/live-stats') {
+    try {
+      const [teamsRes, usersRes, membersRes, psRes, subsRes, settingsRes] = await Promise.all([
+        supabase.from('teams').select('id', { count: 'exact', head: true }),
+        supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
+        supabase.from('team_members').select('id', { count: 'exact', head: true }),
+        supabase.from('problem_statements').select('id', { count: 'exact', head: true }).eq('is_active', 1),
+        supabase.from('submissions').select('id', { count: 'exact', head: true }),
+        supabase.from('hackathon_settings').select('prize_pool').eq('id', 'default').maybeSingle(),
+      ]);
+
+      const hasCoreError = teamsRes.error || usersRes.error || membersRes.error || psRes.error;
+      if (!hasCoreError) {
+        const totalTeams = teamsRes.count ?? 0;
+        const totalStudents = (usersRes.count ?? 0) + (membersRes.count ?? 0);
+        const totalProblemStatements = psRes.count ?? 0;
+        const totalSubmissions = subsRes.count ?? 0;
+        const prizePool = settingsRes.data?.prize_pool ?? '0';
+
+        return {
+          status: 200,
+          data: {
+            success: true,
+            stats: {
+              totalTeams,
+              totalSubmissions,
+              totalStudents,
+              totalProblemStatements,
+              prizePool: String(prizePool),
+              collegesParticipating: totalTeams > 0 ? '1' : '0',
+            },
+          },
+        };
+      }
+    } catch {
+      // Fallback to 0s until Supabase tables are initialized
+    }
+
     return {
       status: 200,
       data: {
         success: true,
         stats: {
-          totalTeams: 42,
-          totalSubmissions: 18,
-          totalStudents: 168,
-          totalProblemStatements: FALLBACK_PROBLEMS.length,
-          prizePool: '50000',
-          collegesParticipating: '1',
+          totalTeams: 0,
+          totalSubmissions: 0,
+          totalStudents: 0,
+          totalProblemStatements: 0,
+          prizePool: '0',
+          collegesParticipating: '0',
         },
       },
     };
@@ -860,20 +1199,32 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
   if (method === 'get' && path === '/public/announcements') {
     const customAnnRaw = localStorage.getItem('vyugam_custom_announcements');
     const customAnns: any[] = customAnnRaw ? JSON.parse(customAnnRaw) : [];
+    let dbAnns: any[] = [];
+    try {
+      const { data } = await supabase
+        .from('announcements')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (data && data.length > 0) dbAnns = data;
+    } catch {
+      // ignore if announcements table is not initialized yet
+    }
     const defaultAnns = [
       {
         id: 'ann-1',
-        title: 'Vyugam AI Hackathon 2026 Registration Now Live',
+        title: 'Vyugam AI Hackathon 2027 Registration Now Live',
         message: 'Register your teams of 4 members by October 25, 2026.',
         category: 'Urgent',
         is_banner: 1,
       },
     ];
+    const merged = [...customAnns, ...dbAnns];
     return {
       status: 200,
       data: {
         success: true,
-        announcements: [...customAnns, ...defaultAnns],
+        announcements: merged.length > 0 ? merged : defaultAnns,
       },
     };
   }
@@ -971,9 +1322,9 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
         leader_email: 'arjun@sece.ac.in',
         college: 'Sri Eshwar College of Engineering',
         track: 'Software',
-        problem_statement_id: 'VYUGAM-001',
-        problem_title: 'Autonomous Multi Agent LLM Orchestration for Enterprise Workflows',
-        problem_category: 'AI & Machine Learning',
+        problem_statement_id: 'SIH26261',
+        problem_title: 'AI-Powered Application Validation, Document Authentication and Regulatory Compliance Verification',
+        problem_category: 'Smart Automation',
         status: 'submitted',
         member_count: 4,
         members: [
@@ -985,7 +1336,7 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
         submission: {
           id: 'sub-demo-01',
           team_id: 'team-neural-01',
-          problem_statement_id: 'VYUGAM-001',
+          problem_statement_id: 'SIH26261',
           idea_title: 'OmniFlow: Self-Healing Multi-Agent DAG Engine',
           executive_summary: 'Deterministic multi-agent orchestration framework with LangGraph and automated rollback recovery.',
           proposed_solution: 'Stateful supervisor-worker agent mesh with real-time token telemetry and tool sandboxing.',
@@ -1044,7 +1395,7 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
       ...customAnns,
       {
         id: 'ann-1',
-        title: 'Vyugam AI Hackathon 2026 Registration Now Live',
+        title: 'Vyugam AI Hackathon 2027 Registration Now Live',
         message: 'Register your teams of 4 members by October 25, 2026.',
         category: 'Urgent',
         is_banner: 1,
@@ -1157,6 +1508,26 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
     return { status: 200, data: { success: true, message: 'Announcement removed', id: annId } };
   }
 
+  // 20. POST /public/contact
+  if (method === 'post' && path === '/public/contact') {
+    if (!body.name || !body.email || !body.message) {
+      return { status: 400, data: { success: false, error: 'Name, email, and message are required' } };
+    }
+    const contactMsg = {
+      id: 'msg-' + Math.random().toString(36).substring(2, 10),
+      name: String(body.name).trim(),
+      email: String(body.email).trim(),
+      subject: String(body.subject || 'General Query').trim(),
+      message: String(body.message).trim(),
+    };
+    try {
+      await supabase.from('contact_messages').upsert(contactMsg);
+    } catch {
+      // ignore
+    }
+    return { status: 201, data: { success: true, message: 'Message sent successfully. Our team will get back to you.' } };
+  }
+
   return null;
 }
 
@@ -1164,8 +1535,9 @@ async function handleCloudFallback(config: any): Promise<{ data: any; status: nu
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
-    // If backend server is unreachable OR returns 401/403/404 on fallback-supported routes, use Cloud Supabase fallback
-    if (error.config && (!error.response || [401, 403, 404, 500].includes(error.response?.status))) {
+    // Only fall back to Cloud Supabase when backend is unreachable, route is missing (404), or server 5xx fails;
+    // preserve explicit 401/403 authentication rejections from the Express server.
+    if (error.config && (!error.response || error.response.status === 404 || error.response.status >= 500)) {
       if (!error.response) {
         isBackendUnreachable = true;
       }

@@ -302,6 +302,8 @@ export function CoverflowCarousel({
                 <img
                   src={slide.src}
                   alt={slide.alt}
+                  loading="lazy"
+                  decoding="async"
                   draggable={false}
                   className="h-full w-full select-none object-cover"
                 />
@@ -339,17 +341,17 @@ export function CoverflowCarousel({
               type="button"
               aria-label="Previous slide"
               onClick={() => nudge(-1)}
-              className="absolute left-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-background/70 p-2 text-foreground backdrop-blur transition hover:bg-background"
+              className="absolute left-1 sm:left-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-background/80 p-1.5 sm:p-2 text-foreground backdrop-blur transition hover:bg-background"
             >
-              <ChevronLeft className="size-5" />
+              <ChevronLeft className="size-4 sm:size-5" />
             </button>
             <button
               type="button"
               aria-label="Next slide"
               onClick={() => nudge(1)}
-              className="absolute right-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-background/70 p-2 text-foreground backdrop-blur transition hover:bg-background"
+              className="absolute right-1 sm:right-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-background/80 p-1.5 sm:p-2 text-foreground backdrop-blur transition hover:bg-background"
             >
-              <ChevronRight className="size-5" />
+              <ChevronRight className="size-4 sm:size-5" />
             </button>
           </>
         )}
