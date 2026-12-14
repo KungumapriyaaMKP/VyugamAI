@@ -6,7 +6,6 @@ import {
   Sprout,
   Car,
   Bot,
-  Coins,
   GraduationCap,
   Building2,
   Cpu,
@@ -32,7 +31,7 @@ const SECTORS_DATA: SectorItem[] = [
     name: 'Industry',
     category: 'INDUSTRY 4.0',
     focus: 'Smart factories, AI predictive maintenance, digital twins & industrial process automation.',
-    image: '/sectors/sector01_industry.jpg',
+    image: '/sectors/sector01_industry.jpg?v=2',
     icon: Factory,
   },
   {
@@ -41,7 +40,7 @@ const SECTORS_DATA: SectorItem[] = [
     name: 'Healthcare',
     category: 'HEALTHCARE & MEDTECH',
     focus: 'AI clinical diagnostics, medical imaging, precision health monitoring & patient care systems.',
-    image: '/sectors/sector02_healthcare.jpg',
+    image: '/sectors/sector02_healthcare.jpg?v=2',
     icon: HeartPulse,
   },
   {
@@ -50,7 +49,7 @@ const SECTORS_DATA: SectorItem[] = [
     name: 'Agriculture',
     category: 'AGRITECH',
     focus: 'Precision crop analytics, smart irrigation, yield forecasting & automated farm intelligence.',
-    image: '/sectors/sector03_agriculture.jpg',
+    image: '/sectors/sector03_agriculture.jpg?v=2',
     icon: Sprout,
   },
   {
@@ -59,7 +58,7 @@ const SECTORS_DATA: SectorItem[] = [
     name: 'Automobile',
     category: 'AUTOMOTIVE & EV',
     focus: 'Autonomous mobility, EV battery intelligence, ADAS safety & connected vehicle telemetry.',
-    image: '/sectors/sector04_automobile.jpg',
+    image: '/sectors/sector04_automobile.jpg?v=2',
     icon: Car,
   },
   {
@@ -68,43 +67,34 @@ const SECTORS_DATA: SectorItem[] = [
     name: 'Robotics and Drones',
     category: 'AUTONOMOUS SYSTEMS',
     focus: 'Autonomous UAV navigation, drone swarms, intelligent manipulators & field robotics.',
-    image: '/sectors/sector05_robotics_drones.jpg',
+    image: '/sectors/sector05_robotics_drones.jpg?v=2',
     icon: Bot,
   },
   {
-    id: 'fintech',
-    trackNum: 'TRACK 06',
-    name: 'FinTech',
-    category: 'FINANCIAL TECHNOLOGY',
-    focus: 'AI fraud detection, algorithmic risk modeling, smart digital payments & financial inclusion.',
-    image: '/sectors/sector06_fintech.jpg',
-    icon: Coins,
-  },
-  {
     id: 'edtech',
-    trackNum: 'TRACK 07',
+    trackNum: 'TRACK 06',
     name: 'EdTech',
     category: 'EDUCATION TECHNOLOGY',
     focus: 'Adaptive AI tutoring, personalized learning analytics, skill assessment & interactive labs.',
-    image: '/sectors/sector07_edtech.jpg',
+    image: '/sectors/sector07_edtech.jpg?v=2',
     icon: GraduationCap,
   },
   {
     id: 'smart-city',
-    trackNum: 'TRACK 08',
+    trackNum: 'TRACK 07',
     name: 'Smart City',
     category: 'URBAN INTELLIGENCE',
     focus: 'Intelligent traffic optimization, smart energy grids, waste management & civic safety.',
-    image: '/sectors/sector08_smart_city.jpg',
+    image: '/sectors/sector08_smart_city.jpg?v=2',
     icon: Building2,
   },
   {
     id: 'iot',
-    trackNum: 'TRACK 09',
+    trackNum: 'TRACK 08',
     name: 'IoT',
     category: 'EDGE & SENSORS',
     focus: 'Connected edge sensor meshes, TinyML embedded hardware, low-power telemetry & automation.',
-    image: '/sectors/sector09_iot.jpg',
+    image: '/sectors/sector09_iot.jpg?v=2',
     icon: Cpu,
   },
 ];
@@ -165,7 +155,7 @@ export const SectorsSection: React.FC<SectorsSectionProps> = ({ setActiveTab }) 
         <div className="mt-8 flex justify-center">
           <button
             onClick={() => setActiveTab('problems')}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#6D15C2] hover:bg-[#58119e] text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-md transition-all hover:scale-105 active:scale-95 cursor-pointer rounded-none border border-purple-400/40"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[#6D15C2] hover:bg-[#58119e] text-white font-mono text-xs sm:text-sm font-black tracking-wider uppercase shadow-[0_14px_30px_-10px_rgba(109,21,194,0.48),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 cursor-pointer rounded-none border border-purple-400/40"
           >
             <span>EXPLORE SECTORS</span>
             <ArrowRight className="w-4 h-4" />

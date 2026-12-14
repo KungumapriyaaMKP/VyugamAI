@@ -64,11 +64,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ setActiveTab }) => {
             <span className="text-[#2e1065]">Contact Us</span>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-none bg-purple-50 border border-purple-200 text-[#2e1065] text-xs font-bold shadow-2xs">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>CENTRAL HELPDESK</span>
-          </div>
-
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight font-serif">
             Contact <span className="text-[#2e1065]">Organizing Committee</span>
           </h1>

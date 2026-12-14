@@ -58,7 +58,7 @@ export const FAQSection: React.FC<FAQSectionProps> = () => {
           </ScrollReveal>
 
           {/* Right Column: Clean Accordion List */}
-          <ScrollReveal direction="up" delay={100} distance={24} duration={700} className="lg:col-span-7 divide-y divide-purple-100 bg-white/85 backdrop-blur-sm p-6 sm:p-8 border border-purple-200/80 shadow-xs">
+          <ScrollReveal direction="up" delay={100} distance={24} duration={700} className="lg:col-span-7 divide-y divide-purple-100 vyugam-3d-surface backdrop-blur-md p-6 sm:p-8 border border-purple-200/85 ring-1 ring-inset ring-white/95">
             {faqs.map((faq, idx) => {
               const isOpen = openIdx === idx;
               return (

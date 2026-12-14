@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronUp } from 'lucide-react';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { TiltCard3D } from '../ui/TiltCard3D';
 
 export const AboutSection: React.FC = () => {
   const scrollToTop = () => {
@@ -22,15 +23,29 @@ export const AboutSection: React.FC = () => {
           </p>
         </ScrollReveal>
 
-        {/* Narrative & Story Section */}
-        <ScrollReveal direction="up" distance={24} delay={100} duration={750} className="space-y-6 text-slate-800 text-sm sm:text-base leading-relaxed max-w-4xl mx-auto">
-          <p className="font-serif text-base sm:text-lg text-slate-900 leading-relaxed font-normal">
-            VyugamAI is our premier internal innovation hackathon, organized exclusively for the students of Sri Eshwar College of Engineering by the Department of Artificial Intelligence &amp; Data Science. Conceived to cultivate an active culture of campus innovation and hands-on problem-solving, VyugamAI offers our students a dedicated platform to engineer breakthrough solutions for real-world and campus challenges. By encouraging critical inquiry and collaborative creativity, the hackathon bridges classroom theory with industry-grade software, hardware, and AI development.
-          </p>
+        {/* Narrative & Story Section (3D Floating Glass Monolith) */}
+        <ScrollReveal direction="up" distance={24} delay={100} duration={750} className="max-w-4xl mx-auto">
+          <TiltCard3D
+            maxTilt={2.2}
+            lift={4}
+            perspective={1300}
+            glareOpacity={0.22}
+            className="vyugam-3d-surface backdrop-blur-md border border-purple-200/85 ring-1 ring-inset ring-white/95 p-6 sm:p-10 relative overflow-hidden"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#6D15C2]/70 to-transparent"
+            />
+            <div className="space-y-6 text-slate-800 text-sm sm:text-base leading-relaxed relative z-10 [transform:translateZ(12px)]">
+              <p className="font-serif text-base sm:text-lg text-slate-900 leading-relaxed font-normal">
+                VyugamAI is our flagship internal innovation hackathon, specially organized for the students of the Department of Artificial Intelligence &amp; Data Science at Sri Eshwar College of Engineering. Conceived to cultivate an active culture of applied AI research and hands-on engineering, VyugamAI gives AI &amp; DS students a dedicated platform to transform machine learning, data science, and intelligent systems concepts into real-world solutions across industry, healthcare, smart cities, and edge computing.
+              </p>
 
-          <p className="text-slate-600 leading-relaxed">
-            Open to students across all engineering branches and academic years, VyugamAI empowers participants to form interdisciplinary teams, ideate boldly, and build functional prototypes under direct faculty and industry mentorship. The initiative serves as a launchpad for practical skills, portfolio enhancement, and project incubation right here at Sri Eshwar, preparing our students to lead and excel in modern technology ecosystems.
-          </p>
+              <p className="text-slate-600 leading-relaxed">
+                Tailored especially for aspiring AI &amp; DS engineers across all academic years, VyugamAI empowers student squads to ideate boldly, architect end-to-end software and hardware prototypes, and refine their builds under direct AI &amp; DS faculty and industry mentorship. Serving as a launchpad for practical skills, strong project portfolios, and research incubation at Sri Eshwar, it prepares our AI &amp; DS innovators to lead in modern deep-tech ecosystems.
+              </p>
+            </div>
+          </TiltCard3D>
         </ScrollReveal>
 
       </div>

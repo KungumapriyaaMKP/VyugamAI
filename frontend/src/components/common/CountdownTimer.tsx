@@ -80,7 +80,7 @@ const SlatTimeUnit: React.FC<TimeUnitProps> = ({ value, label, height = 30 }) =>
 
   return (
     <div className="flex flex-col items-center select-none shrink-0">
-      <div className="flex items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 py-1.5 sm:px-2.5 sm:py-2 bg-purple-50/70 border border-purple-200/90 rounded-none shadow-2xs hover:border-[#6D15C2] transition-colors min-w-[44px] sm:min-w-[64px]">
+      <div className="flex items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 py-1.5 sm:px-2.5 sm:py-2 bg-gradient-to-b from-white to-purple-50/90 border border-purple-200/90 rounded-none shadow-[inset_0_1px_0_#ffffff,0_6px_14px_-6px_rgba(109,21,194,0.22)] hover:border-[#6D15C2] transition-colors min-w-[44px] sm:min-w-[64px]">
         <SlatDigit char={digits[0]} height={height} inkColor="#6D15C2" accentColor="#4c0d87" />
         <SlatDigit char={digits[1]} height={height} inkColor="#6D15C2" accentColor="#4c0d87" />
       </div>
@@ -133,7 +133,7 @@ export const CountdownTimer: React.FC<{ className?: string }> = ({ className = '
   }, [targetTime]);
 
   return (
-    <div className={`bg-white/95 backdrop-blur-sm p-3 sm:p-4 md:p-5 rounded-none border border-purple-200/90 shadow-2xs relative w-full overflow-hidden ${className}`}>
+    <div className={`vyugam-3d-surface backdrop-blur-md p-3.5 sm:p-4 md:p-5 rounded-none border border-purple-200/90 ring-1 ring-inset ring-white/90 relative w-full overflow-hidden ${className}`}>
       <div className="flex flex-col lg:flex-row items-center lg:justify-between gap-3 sm:gap-4 md:gap-5">
         
         {/* Left: Clock Icon + Deadline Details */}

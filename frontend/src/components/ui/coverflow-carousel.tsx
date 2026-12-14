@@ -309,7 +309,7 @@ export function CoverflowCarousel({
                 />
 
                 {/* Subtle dark gradient overlay for crystal clear contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/88 via-slate-950/25 to-transparent pointer-events-none" />
 
                 {/* In-Card Track Pill Badge */}
                 {slide.meta?.find((m) => m.label === "Track") && (
@@ -341,7 +341,7 @@ export function CoverflowCarousel({
               type="button"
               aria-label="Previous slide"
               onClick={() => nudge(-1)}
-              className="absolute left-1 sm:left-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-background/80 p-1.5 sm:p-2 text-foreground backdrop-blur transition hover:bg-background"
+              className="absolute left-1 sm:left-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-white/90 hover:bg-white p-2 sm:p-2.5 text-[#2e1065] border border-purple-200/80 ring-1 ring-inset ring-white backdrop-blur-md shadow-[0_12px_28px_-10px_rgba(46,16,101,0.32)] transition-all hover:scale-105 cursor-pointer"
             >
               <ChevronLeft className="size-4 sm:size-5" />
             </button>
@@ -349,7 +349,7 @@ export function CoverflowCarousel({
               type="button"
               aria-label="Next slide"
               onClick={() => nudge(1)}
-              className="absolute right-1 sm:right-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-background/80 p-1.5 sm:p-2 text-foreground backdrop-blur transition hover:bg-background"
+              className="absolute right-1 sm:right-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-white/90 hover:bg-white p-2 sm:p-2.5 text-[#2e1065] border border-purple-200/80 ring-1 ring-inset ring-white backdrop-blur-md shadow-[0_12px_28px_-10px_rgba(46,16,101,0.32)] transition-all hover:scale-105 cursor-pointer"
             >
               <ChevronRight className="size-4 sm:size-5" />
             </button>
@@ -357,25 +357,38 @@ export function CoverflowCarousel({
         )}
       </div>
 
+      {/* Subtle 3D Ambient Stage Floor Reflection */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none mx-auto -mt-3 h-5 w-60 sm:w-80 rounded-full bg-purple-950/15 blur-xl"
+      />
+
       {showCaption && active?.title && (
         <div
           key={selected}
-          className="mt-2 flex flex-col items-center px-6 duration-300 animate-in fade-in"
+          className="mt-3 flex flex-col items-center px-4 sm:px-6 text-center duration-300 animate-in fade-in"
         >
-          <p className="text-[15px] font-semibold tracking-tight text-foreground">
+          <p className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
             {active.title}
           </p>
           {active.subtitle && (
-            <p className="mt-1 text-[13px] text-muted-foreground">
+            <p className="mt-1 text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-purple-700">
               {active.subtitle}
             </p>
           )}
           {active.meta && active.meta.length > 0 && (
-            <dl className="mt-10 w-full max-w-[230px] text-[12px]">
+            <dl className="mt-4 w-full max-w-lg vyugam-3d-surface rounded-2xl border border-purple-200/85 ring-1 ring-inset ring-white/95 backdrop-blur-md px-4 sm:px-5 py-2.5 divide-y divide-purple-100/80 text-xs sm:text-[13px]">
               {active.meta.map((row) => (
-                <div key={row.label} className="flex justify-between py-[5px]">
-                  <dt className="text-muted-foreground">{row.label}</dt>
-                  <dd className="font-medium text-foreground">{row.value}</dd>
+                <div
+                  key={row.label}
+                  className="grid grid-cols-[84px_1fr] sm:grid-cols-[100px_1fr] gap-x-4 items-baseline py-2 text-left"
+                >
+                  <dt className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    {row.label}
+                  </dt>
+                  <dd className="font-medium text-slate-800 leading-relaxed break-words">
+                    {row.value}
+                  </dd>
                 </div>
               ))}
             </dl>

@@ -12,9 +12,9 @@ import { FAQSection } from './components/landing/FAQSection';
 import { ContactSection } from './components/landing/ContactSection';
 import CursorMultifollow from './components/ui/motion-cursor-multifollow';
 import { ScrollReveal } from './components/common/ScrollReveal';
+import { TiltCard3D } from './components/ui/TiltCard3D';
 import { useAuth } from './context/AuthContext';
 import { PencilLoader } from './components/ui/loader-1';
-import { IntroVideoModal } from './components/common/IntroVideoModal';
 import { BookOpen, Layers, HelpCircle, Info, ArrowRight } from 'lucide-react';
 
 // Lazy loaded dynamic modules to keep the initial landing page bundle ultra-light and lightning fast
@@ -29,10 +29,6 @@ const ChatBotWidget = React.lazy(() => import('./components/common/ChatBotWidget
 const MainAppContent: React.FC = () => {
   const { isLoading: isAuthLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('home');
-  const [showIntroVideo, setShowIntroVideo] = useState<boolean>(() => {
-    const hash = window.location.hash.replace('#', '');
-    return !hash || hash === 'home';
-  });
   const [authModalState, setAuthModalState] = useState<{ isOpen: boolean; mode: 'login' | 'register' }>({
     isOpen: false,
     mode: 'login'
@@ -232,7 +228,6 @@ const MainAppContent: React.FC = () => {
             <HeroSection
               setActiveTab={handleTabChange}
               onOpenAuthModal={handleOpenAuthModal}
-              launchReady={!showIntroVideo}
             />
 
 
@@ -291,12 +286,16 @@ const MainAppContent: React.FC = () => {
                       duration={650}
                       className="h-full"
                     >
-                      <div
+                      <TiltCard3D
                         onClick={() => handleTabChange(card.id)}
-                        className="p-6 rounded-none bg-white/90 backdrop-blur-sm border border-purple-200 hover:border-[#6D15C2] hover:bg-purple-50/70 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 flex flex-col justify-between space-y-4 group cursor-pointer h-full"
+                        maxTilt={4.2}
+                        lift={5}
+                        perspective={1100}
+                        glareOpacity={0.25}
+                        className="vyugam-3d-surface backdrop-blur-md p-6 rounded-none border border-purple-200/85 hover:border-[#6D15C2] ring-1 ring-inset ring-white/95 flex flex-col justify-between space-y-4 group cursor-pointer h-full overflow-hidden"
                       >
-                        <div className="space-y-3">
-                          <div className="w-12 h-12 rounded-none bg-purple-50 border border-purple-200 text-[#2e1065] flex items-center justify-center group-hover:bg-[#2e1065] group-hover:text-white transition-all shadow-xs">
+                        <div className="space-y-3 [transform:translateZ(14px)]">
+                          <div className="w-12 h-12 rounded-none bg-gradient-to-br from-purple-100/80 via-purple-50 to-white border border-purple-200 text-[#2e1065] flex items-center justify-center group-hover:bg-none group-hover:bg-[#2e1065] group-hover:text-white transition-all shadow-[inset_0_1px_0_#fff,0_6px_14px_-6px_rgba(46,16,101,0.18)]">
                             <card.icon className="w-6 h-6" />
                           </div>
                           <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#2e1065] transition-colors">
@@ -307,11 +306,11 @@ const MainAppContent: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 text-xs font-bold text-[#2e1065] pt-2 border-t border-purple-100">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[#2e1065] pt-2 border-t border-purple-100 [transform:translateZ(10px)]">
                           <span>{card.btn}</span>
                           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                         </div>
-                      </div>
+                      </TiltCard3D>
                     </ScrollReveal>
                   ))}
                 </div>
@@ -343,8 +342,6 @@ const MainAppContent: React.FC = () => {
           <HeroSection
             setActiveTab={handleTabChange}
             onOpenAuthModal={handleOpenAuthModal}
-            onWatchIntro={() => setShowIntroVideo(true)}
-            launchReady={!showIntroVideo}
           />
         );
     }
@@ -357,17 +354,6 @@ const MainAppContent: React.FC = () => {
         aria-hidden="true"
         className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_80%_60%_at_15%_15%,rgba(168,85,247,0.16),transparent_65%),radial-gradient(ellipse_75%_60%_at_85%_85%,rgba(109,21,194,0.14),transparent_65%)]"
       />
-
-      {/* Startup Intro Video Experience (Loaded eagerly for instant startup) */}
-      {showIntroVideo && (
-        <IntroVideoModal
-          isOpen={showIntroVideo}
-          onClose={() => {
-            setShowIntroVideo(false);
-            sessionStorage.setItem('vyugam_intro_shown', 'true');
-          }}
-        />
-      )}
 
       <CursorMultifollow global />
 

@@ -74,7 +74,7 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
         };
       }
       return {
-        text: 'VyugamAI 2027 features real-world problem statements across 9 official innovation sectors:\n\n• Industry & Smart City\n• Healthcare & Agriculture\n• Automobile, Robotics & Drones\n• FinTech, EdTech & IoT\n\nClick below to browse all problem statements, filter by domain, and download full problem briefs!',
+        text: 'VyugamAI 2027 features real-world problem statements across 8 official innovation sectors:\n\n• Industry & Smart City\n• Healthcare & Agriculture\n• Automobile, Robotics & Drones\n• EdTech & IoT\n\nClick below to browse all problem statements, filter by domain, and download full problem briefs!',
         action: {
           type: 'tab',
           label: 'View Problem Statements →',

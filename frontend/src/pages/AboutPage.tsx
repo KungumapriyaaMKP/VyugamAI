@@ -59,11 +59,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ setActiveTab, onOpenAuthMo
             {/* Story Text */}
             <div className="lg:col-span-8 space-y-6 text-slate-800 text-base sm:text-lg leading-relaxed">
               <p className="font-serif text-lg sm:text-xl text-slate-900 leading-relaxed font-normal">
-                {pageData?.paragraphs?.[0] || `VyugamAI is our premier internal innovation hackathon, organized exclusively for the students of Sri Eshwar College of Engineering by the Department of Artificial Intelligence & Data Science. Conceived to cultivate an active culture of campus innovation and hands-on problem-solving, VyugamAI offers our students a dedicated platform to engineer breakthrough solutions for real-world and campus challenges. By encouraging critical inquiry and collaborative creativity, the hackathon bridges classroom theory with industry-grade software, hardware, and AI development.`}
+                {pageData?.paragraphs?.[0] || `VyugamAI is our flagship internal innovation hackathon, specially organized for the students of the Department of Artificial Intelligence & Data Science at Sri Eshwar College of Engineering. Conceived to cultivate an active culture of applied AI research and hands-on engineering, VyugamAI gives AI & DS students a dedicated platform to transform machine learning, data science, and intelligent systems concepts into real-world solutions across industry, healthcare, smart cities, and edge computing.`}
               </p>
 
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                {pageData?.paragraphs?.[1] || `Open to students across all engineering branches and academic years, VyugamAI empowers participants to form interdisciplinary teams, ideate boldly, and build functional prototypes under direct faculty and industry mentorship. The initiative serves as a launchpad for practical skills, portfolio enhancement, and project incubation right here at Sri Eshwar, preparing our students to lead and excel in modern technology ecosystems.`}
+                {pageData?.paragraphs?.[1] || `Tailored especially for aspiring AI & DS engineers across all academic years, VyugamAI empowers student squads to ideate boldly, architect end-to-end software and hardware prototypes, and refine their builds under direct AI & DS faculty and industry mentorship. Serving as a launchpad for practical skills, strong project portfolios, and research incubation at Sri Eshwar, it prepares our AI & DS innovators to lead in modern deep-tech ecosystems.`}
               </p>
 
               {/* Mission & Vision Cards */}

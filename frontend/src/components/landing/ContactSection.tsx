@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, CheckCircle, MessageSquare } from 'lucide-react';
+import { Send, CheckCircle } from 'lucide-react';
 import { apiClient } from '../../api/client';
 import { ScrollReveal } from '../common/ScrollReveal';
 
@@ -39,11 +39,6 @@ export const ContactSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         
         <ScrollReveal direction="up" distance={20} duration={650} className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-none bg-purple-100/70 border border-purple-200 text-[#2e1065] text-xs font-bold tracking-wide uppercase">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>CENTRAL HELPDESK</span>
-          </div>
-
           <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-serif">
             Contact <span className="text-[#2e1065]">Organizing Committee</span>
           </h2>
@@ -56,7 +51,7 @@ export const ContactSection: React.FC = () => {
           
           {/* Contact Form */}
           <ScrollReveal direction="up" delay={80} distance={24} duration={700} className="w-full">
-          <form onSubmit={handleSubmit} className="bg-white/90 backdrop-blur-sm p-5 sm:p-8 rounded-none border border-purple-200/80 space-y-4 shadow-xs w-full">
+          <form onSubmit={handleSubmit} className="vyugam-3d-surface backdrop-blur-md p-5 sm:p-8 rounded-none border border-purple-200/85 ring-1 ring-inset ring-white/95 space-y-4 w-full">
             <h3 className="text-xl font-bold text-slate-900 mb-2 font-serif">Send Us a Message</h3>
 
             {responseMsg && (

@@ -3,6 +3,7 @@ import { ArrowRight, ArrowDown, Play } from 'lucide-react';
 import { motion } from 'motion/react';
 import { VyugamTitleEffect } from '../ui/VyugamTitleEffect';
 import { CountdownTimer } from '../common/CountdownTimer';
+import { TiltCard3D } from '../ui/TiltCard3D';
 
 interface HeroSectionProps {
   setActiveTab: (tab: string) => void;
@@ -73,9 +74,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Focused radial spotlight: illuminates only the center behind text without washing out the rest of the arena */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.72)_0%,rgba(243,232,255,0.42)_48%,rgba(147,51,234,0.12)_85%)] pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-purple-100/20 to-[#f3e8ff]/90 pointer-events-none" />
-        
-        {/* Soft atmospheric center glows */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-purple-600/22 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Subtle 3D Architectural Perspective Floor & Floating Glow */}
+        <div
+          aria-hidden="true"
+          className="vyugam-perspective-floor absolute inset-x-0 bottom-0 h-[55%] opacity-40 pointer-events-none"
+        />
+        <div className="vyugam-float-slow absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-purple-600/22 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* Centered Main Hero Stage */}
@@ -118,7 +123,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           <button
             onClick={() => setActiveTab('student-portal')}
-            className="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 px-6 sm:px-7 py-3.5 bg-gradient-to-r from-purple-700 via-purple-900 to-[#1e0a3c] hover:from-purple-800 hover:to-indigo-900 text-white text-xs sm:text-sm font-mono font-black tracking-wider uppercase transition-all hover:scale-105 active:scale-95 shadow-[0_0_24px_rgba(147,51,234,0.35)] cursor-pointer rounded-none relative group"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 px-6 sm:px-7 py-3.5 bg-gradient-to-r from-purple-700 via-purple-900 to-[#1e0a3c] hover:from-purple-800 hover:to-indigo-900 text-white text-xs sm:text-sm font-mono font-black tracking-wider uppercase transition-all hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 shadow-[0_14px_30px_-10px_rgba(88,17,158,0.52),inset_0_1px_0_rgba(255,255,255,0.28)] cursor-pointer rounded-none relative group"
           >
             <span>CREATE TEAM</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -126,7 +131,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           <button
             onClick={() => setActiveTab('problems')}
-            className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 bg-white/95 hover:bg-purple-50 text-slate-800 text-xs sm:text-sm font-mono font-black tracking-wider uppercase border-2 border-purple-200 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs rounded-none backdrop-blur-xs"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 bg-white/95 hover:bg-purple-50 text-slate-800 text-xs sm:text-sm font-mono font-black tracking-wider uppercase border border-purple-200/90 transition-all hover:scale-[1.03] hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-[0_12px_26px_-12px_rgba(46,16,101,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] rounded-none backdrop-blur-sm"
           >
             <span>VIEW PROBLEM STATEMENTS</span>
             <ArrowDown className="w-4 h-4 text-purple-600" />
@@ -143,14 +148,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           )}
         </motion.div>
 
-        {/* Live Hackathon Countdown Timer (Centered Box) */}
+        {/* Live Hackathon Countdown Timer (Centered 3D Elevated Plaque) */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={launchReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.65, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
           className="w-full max-w-2xl mx-auto pt-2"
         >
-          <CountdownTimer />
+          <TiltCard3D maxTilt={2.6} lift={3} perspective={1200} glareOpacity={0.22}>
+            <CountdownTimer />
+          </TiltCard3D>
         </motion.div>
 
       </div>

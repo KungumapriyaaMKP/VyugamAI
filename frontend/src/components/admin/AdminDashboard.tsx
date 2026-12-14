@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Plus,
   Trophy,
   Users,
   FileText,
-  Layers,
   Megaphone,
   Search,
   Download,
@@ -22,7 +20,6 @@ import {
 import { apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { PencilLoader } from '../ui/loader-1';
-import { ManageProblemsModal } from './ManageProblemsModal';
 
 export const AdminDashboard: React.FC = () => {
   const { user, login } = useAuth();
@@ -32,11 +29,9 @@ export const AdminDashboard: React.FC = () => {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const [data, setData] = useState<any>(null);
-  const [problems, setProblems] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isAddPsOpen, setIsAddPsOpen] = useState(false);
 
-  const [activeSubTab, setActiveSubTab] = useState<'teams' | 'submissions' | 'problems' | 'leaderboard'>('teams');
+  const [activeSubTab, setActiveSubTab] = useState<'teams' | 'submissions' | 'leaderboard'>('teams');
   const [searchQuery, setSearchQuery] = useState('');
   const [trackFilter, setTrackFilter] = useState<'All' | 'Software' | 'Hardware'>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
@@ -63,13 +58,7 @@ export const AdminDashboard: React.FC = () => {
   const fetchAdminData = async () => {
     try {
       setIsLoading(true);
-      const [statsRes, psRes] = await Promise.all([
-        apiClient.get('/admin/stats'),
-        apiClient.get('/problems'),
-      ]);
-
-      const psList: any[] = psRes.data?.problems || [];
-      setProblems(psList);
+      const statsRes = await apiClient.get('/admin/stats');
 
       if (statsRes.data?.success) {
         const rawData = statsRes.data;
@@ -80,35 +69,16 @@ export const AdminDashboard: React.FC = () => {
         });
 
         // Also merge any localStorage teams so teams registered in this browser always appear immediately
-        const savedPsRaw = localStorage.getItem('vyugam_selected_ps');
-        const savedPs = savedPsRaw
-          ? (() => {
-              try {
-                return JSON.parse(savedPsRaw);
-              } catch {
-                return null;
-              }
-            })()
-          : null;
-
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);
           if (key && key.startsWith('vyugam_team_')) {
             try {
               const lt = JSON.parse(localStorage.getItem(key) || '{}');
               if (lt && lt.id) {
-                if (savedPs?.id && !lt.problem_statement_id) {
-                  lt.problem_statement_id = savedPs.id;
-                  lt.problem_title = savedPs.title;
-                  lt.problem_category = savedPs.category;
-                }
-                const matchedPs = psList.find((p) => p.id === lt.problem_statement_id);
                 teamsMap.set(lt.id, {
                   ...lt,
                   leader_name: lt.leader_name || lt.members?.[0]?.name || 'Team Lead',
                   leader_email: lt.leader_email || lt.members?.[0]?.email || '',
-                  problem_title: lt.problem_title || matchedPs?.title || null,
-                  problem_category: lt.problem_category || matchedPs?.category || null,
                   members: lt.members || [],
                   member_count: (lt.members || []).length,
                 });
@@ -126,14 +96,11 @@ export const AdminDashboard: React.FC = () => {
         (rawData.submissions || []).forEach((s: any) => subsMap.set(s.id, s));
         mergedTeams.forEach((t: any) => {
           if (t.submission && t.submission.id) {
-            const matchedPs = psList.find((p) => p.id === (t.submission.problem_statement_id || t.problem_statement_id));
             subsMap.set(t.submission.id, {
               ...t.submission,
               team_name: t.name,
               team_track: t.track || 'Software',
               college: t.college || 'Sri Eshwar College of Engineering',
-              problem_statement_id: t.submission.problem_statement_id || t.problem_statement_id || 'VYUGAM-001',
-              problem_title: matchedPs?.title || t.problem_title || 'Problem Statement',
             });
           }
         });
@@ -176,7 +143,6 @@ export const AdminDashboard: React.FC = () => {
             totalTeams: mergedTeams.length,
             totalStudents: Math.max(totalMembers, rawData.stats?.totalStudents || 0),
             totalSubmissions: mergedSubmissions.length,
-            totalProblemStatements: psList.length || rawData.stats?.totalProblemStatements || 8,
             totalEvaluated: mergedSubmissions.filter((s) => s.avg_score !== null && s.avg_score !== undefined).length,
           },
         });
@@ -213,16 +179,6 @@ export const AdminDashboard: React.FC = () => {
       fetchAdminData();
     } catch (err) {
       console.error('Error deleting team:', err);
-    }
-  };
-
-  const handleDeleteProblem = async (psId: string) => {
-    try {
-      await apiClient.delete(`/problems/${psId}`);
-      showToast(`Deleted Problem Statement ${psId}`);
-      fetchAdminData();
-    } catch (err) {
-      console.error('Error deleting problem:', err);
     }
   };
 
@@ -285,8 +241,6 @@ export const AdminDashboard: React.FC = () => {
       'Team Name',
       'Track',
       'Status',
-      'Problem ID',
-      'Problem Title',
       'Leader Name',
       'Leader Email',
       'Roster Members',
@@ -300,8 +254,6 @@ export const AdminDashboard: React.FC = () => {
         `"${(t.name || '').replace(/"/g, '""')}"`,
         t.track || 'Software',
         t.status || 'forming',
-        t.problem_statement_id || 'Not Selected',
-        `"${(t.problem_title || '').replace(/"/g, '""')}"`,
         `"${(t.leader_name || '').replace(/"/g, '""')}"`,
         t.leader_email || '',
         `"${rosterStr.replace(/"/g, '""')}"`,
@@ -428,8 +380,6 @@ export const AdminDashboard: React.FC = () => {
         (t.name || '').toLowerCase().includes(q) ||
         (t.leader_name || '').toLowerCase().includes(q) ||
         (t.leader_email || '').toLowerCase().includes(q) ||
-        (t.problem_statement_id || '').toLowerCase().includes(q) ||
-        (t.problem_title || '').toLowerCase().includes(q) ||
         (t.members || []).some(
           (m: any) =>
             (m.name || '').toLowerCase().includes(q) ||
@@ -450,7 +400,6 @@ export const AdminDashboard: React.FC = () => {
         college: s.college || 'Sri Eshwar College of Engineering',
         track: s.team_track || 'Software',
         idea_title: s.idea_title,
-        problem_statement_id: s.problem_statement_id,
         avg_score: Number(s.avg_score),
       }));
 
@@ -490,7 +439,7 @@ export const AdminDashboard: React.FC = () => {
             <span className="font-serif italic font-normal vyugam-shimmer-text">Command Panel</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-            Manage registered student teams, inspect 4-member rosters & locked problem statements, evaluate idea submissions, publish challenges, and broadcast live announcements.
+            Manage registered student teams, inspect 4-member rosters, evaluate idea submissions, and broadcast live announcements.
           </p>
         </div>
 
@@ -511,19 +460,11 @@ export const AdminDashboard: React.FC = () => {
             <Download className="w-3.5 h-3.5" />
             <span>Export Teams CSV</span>
           </button>
-
-          <button
-            onClick={() => setIsAddPsOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#2e1065] hover:bg-[#3b0764] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4 text-white" />
-            <span>Publish Problem Statement</span>
-          </button>
         </div>
       </div>
 
-      {/* 4 Key Admin KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 3 Key Admin KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           {
             label: 'Registered Teams',
@@ -545,13 +486,6 @@ export const AdminDashboard: React.FC = () => {
             sub: `${allTeams.filter((t) => t.status === 'shortlisted').length} Shortlisted for Finale`,
             icon: FileText,
             tab: 'submissions' as const,
-          },
-          {
-            label: 'Problem Statements',
-            val: problems.length || stats.totalProblemStatements || 8,
-            sub: 'Active Hackathon Challenges',
-            icon: Layers,
-            tab: 'problems' as const,
           },
         ].map((st, idx) => {
           const IconComponent = st.icon;
@@ -577,7 +511,6 @@ export const AdminDashboard: React.FC = () => {
         {[
           { id: 'teams', label: `Registered Teams & Rosters (${allTeams.length})`, icon: Users },
           { id: 'submissions', label: `Idea Submissions & Scoring (${allSubmissions.length})`, icon: FileText },
-          { id: 'problems', label: `Problem Statements (${problems.length})`, icon: Layers },
           { id: 'leaderboard', label: 'Leaderboard & Announcements', icon: Trophy },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -610,7 +543,7 @@ export const AdminDashboard: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by team name, leader name, email, roll number (e.g. 24AD001), or PS ID..."
+                placeholder="Search by team name, leader name, email, or roll number (e.g. 24AD001)..."
                 className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-purple-600"
               />
             </div>
@@ -677,20 +610,8 @@ export const AdminDashboard: React.FC = () => {
                       </p>
                     </div>
 
-                    {/* Locked Problem Statement & Quick Admin Status Controls */}
+                    {/* Quick Admin Status Controls */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                        <span className="text-slate-400 font-semibold mr-1.5">Locked PS:</span>
-                        <span className="font-mono font-bold text-[#1755a7]">
-                          {team.problem_statement_id || 'Not Selected'}
-                        </span>
-                        {team.problem_title && (
-                          <span className="text-slate-600 ml-1.5 hidden sm:inline">
-                            — {team.problem_title.slice(0, 42)}
-                            {team.problem_title.length > 42 ? '...' : ''}
-                          </span>
-                        )}
-                      </div>
 
                       {team.status !== 'shortlisted' ? (
                         <button
@@ -769,14 +690,10 @@ export const AdminDashboard: React.FC = () => {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 text-xs font-mono font-bold bg-purple-50 text-purple-900 border border-purple-200 rounded-md">
-                        {sub.problem_statement_id || 'VYUGAM-001'}
-                      </span>
                       <h3 className="text-lg font-black text-slate-900">{sub.idea_title}</h3>
                     </div>
                     <p className="text-xs text-slate-500">
-                      Submitted by <strong className="text-[#2e1065]">Team {sub.team_name}</strong> ({sub.team_track || 'Software'}) &bull;{' '}
-                      Problem: <strong className="text-slate-700">{sub.problem_title}</strong>
+                      Submitted by <strong className="text-[#2e1065]">Team {sub.team_name}</strong> ({sub.team_track || 'Software'})
                     </p>
                   </div>
 
@@ -873,70 +790,6 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: PROBLEM STATEMENTS MANAGER */}
-      {activeSubTab === 'problems' && (
-        <div className="space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Active Problem Statements ({problems.length})</h3>
-              <p className="text-xs text-slate-500">
-                Publish new hackathon problem statements or manage existing challenges across Software & Hardware domains.
-              </p>
-            </div>
-            <button
-              onClick={() => setIsAddPsOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#2e1065] hover:bg-[#3b0764] text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Problem Statement</span>
-            </button>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 text-slate-600 uppercase font-mono font-bold text-[10px] border-b border-slate-200">
-                  <tr>
-                    <th className="p-3.5">PS Code</th>
-                    <th className="p-3.5">Title</th>
-                    <th className="p-3.5">Category</th>
-                    <th className="p-3.5">Domain</th>
-                    <th className="p-3.5">Complexity</th>
-                    <th className="p-3.5">Organization</th>
-                    <th className="p-3.5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {problems.map((ps: any) => (
-                    <tr key={ps.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="p-3.5 font-mono font-bold text-[#1755a7] whitespace-nowrap">{ps.id}</td>
-                      <td className="p-3.5 font-bold text-slate-900 max-w-xs">{ps.title}</td>
-                      <td className="p-3.5 text-slate-600">{ps.category}</td>
-                      <td className="p-3.5">
-                        <span className="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-purple-50 text-purple-800 border border-purple-200">
-                          {ps.domain_bucket}
-                        </span>
-                      </td>
-                      <td className="p-3.5 font-semibold">{ps.complexity}</td>
-                      <td className="p-3.5 text-slate-500">{ps.organization}</td>
-                      <td className="p-3.5 text-right">
-                        <button
-                          onClick={() => handleDeleteProblem(ps.id)}
-                          className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                          title="Delete Problem Statement"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* TAB 4: LEADERBOARD & ANNOUNCEMENTS */}
       {activeSubTab === 'leaderboard' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -958,7 +811,6 @@ export const AdminDashboard: React.FC = () => {
                       <th className="p-3">Rank</th>
                       <th className="p-3">Team Name</th>
                       <th className="p-3">Idea Title</th>
-                      <th className="p-3">PS ID</th>
                       <th className="p-3 text-right">Jury Score</th>
                     </tr>
                   </thead>
@@ -968,9 +820,6 @@ export const AdminDashboard: React.FC = () => {
                         <td className="p-3 font-mono font-black text-[#2e1065]">#{idx + 1}</td>
                         <td className="p-3 font-bold text-slate-900">{team.team_name}</td>
                         <td className="p-3 text-slate-700">{team.idea_title}</td>
-                        <td className="p-3 font-mono text-[#1755a7] font-bold">
-                          {team.problem_statement_id || 'VYUGAM-001'}
-                        </td>
                         <td className="p-3 text-right font-mono font-black text-emerald-700 text-sm">
                           {Math.round(team.avg_score)} / 100
                         </td>
@@ -1071,15 +920,6 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Manage PS Modal */}
-      <ManageProblemsModal
-        isOpen={isAddPsOpen}
-        onClose={() => setIsAddPsOpen(false)}
-        onSuccess={() => {
-          showToast('New Problem Statement published!');
-          fetchAdminData();
-        }}
-      />
     </div>
   );
 };

@@ -100,8 +100,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
               <li className="hover:text-white transition-colors cursor-default">Healthcare</li>
               <li className="hover:text-white transition-colors cursor-default">Agriculture</li>
               <li className="hover:text-white transition-colors cursor-default">Automobile</li>
-              <li className="hover:text-white transition-colors cursor-default col-span-2">Robotics and Drones</li>
-              <li className="hover:text-white transition-colors cursor-default">FinTech</li>
+              <li className="hover:text-white transition-colors cursor-default">Robotics and Drones</li>
               <li className="hover:text-white transition-colors cursor-default">EdTech</li>
               <li className="hover:text-white transition-colors cursor-default">Smart City</li>
               <li className="hover:text-white transition-colors cursor-default">IoT</li>
@@ -150,35 +149,55 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
               <span>Faculty Co-ordinator</span>
             </h4>
             <ol className="space-y-1.5 text-sm text-slate-300 font-medium">
-              <li>1. Mr. R. Divakar, AP/AI&amp;DS</li>
-              <li>2. Dr. G. Shobana, ASP/AI&amp;DS</li>
+              <li>1. Dr. G. Shobana, ASP/AI&amp;DS</li>
+              <li>2. Mr. R. Divakar, AP/AI&amp;DS</li>
             </ol>
           </div>
 
-          <div className="bg-slate-900/50 border border-slate-800/90 p-5 space-y-2.5">
+          <div className="bg-slate-900/50 border border-slate-800/90 p-5 space-y-3">
             <h4 className="text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wider">
               <Users className="w-4 h-4 text-purple-400 shrink-0" />
               <span>Student Coordinators</span>
             </h4>
-            <ul className="space-y-1.5 text-sm text-slate-300 font-medium">
-              <li className="flex items-center justify-between gap-2 flex-wrap">
-                <span>Kungumapriyaa M</span>
-                <a
-                  href="tel:7867896369"
-                  className="font-mono text-xs text-purple-300 hover:text-white hover:underline transition-colors"
-                >
-                  7867896369
-                </a>
-              </li>
-              <li className="flex items-center justify-between gap-2 flex-wrap">
-                <span>Vignesh R</span>
-                <a
-                  href="tel:9626972193"
-                  className="font-mono text-xs text-purple-300 hover:text-white hover:underline transition-colors"
-                >
-                  9626972193
-                </a>
-              </li>
+            <ul className="space-y-2.5 text-sm text-slate-300 font-medium">
+              {[
+                {
+                  name: 'Kungumapriyaa M',
+                  phone: '7867896369',
+                  linkedin: 'https://www.linkedin.com/in/kungumapriyaa-m/',
+                },
+                {
+                  name: 'Vignesh R',
+                  phone: '9626972193',
+                  linkedin: 'https://www.linkedin.com/in/vignesh-r-988a80381/',
+                },
+              ].map((coord) => (
+                <li key={coord.phone} className="flex items-center justify-between gap-3 flex-wrap">
+                  <a
+                    href={coord.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-slate-200 hover:text-sky-400 hover:underline transition-colors"
+                    title={`${coord.name} — LinkedIn`}
+                    aria-label={`${coord.name} LinkedIn profile`}
+                  >
+                    <span>{coord.name}</span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="w-4 h-4 fill-current text-sky-400 shrink-0"
+                    >
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                  </a>
+                  <a
+                    href={`tel:${coord.phone}`}
+                    className="font-mono text-sm sm:text-base font-semibold tracking-wide text-purple-300 hover:text-white hover:underline transition-colors"
+                  >
+                    {coord.phone}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
